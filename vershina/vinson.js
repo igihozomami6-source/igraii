@@ -1,9 +1,9 @@
 // «Массив Винсон», Антарктида: ледовый аэродром, базовый лагерь, западный склон с перилами, верхняя долина, скальный гребень, флаги на вершине.
 import * as THREE from './lib/three.module.js';
-import { crag } from './alp.js?v=57';
-import { summitFlags, nationFlag } from './flags.js?v=57';
-import { MAP, HALF, groundH, noise, fbm, smooth } from './terrain.js?v=57';
-import { builder } from './elbrus.js?v=57';
+import { crag } from './alp.js?v=58';
+import { summitFlags, nationFlag } from './flags.js?v=58';
+import { MAP, HALF, groundH, noise, fbm, smooth } from './terrain.js?v=58';
+import { builder } from './elbrus.js?v=58';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, V = THREE.Vector3;
 // погода по высоте: сухой прозрачный воздух, дымка в лагере под стеной, белая мгла с ветром в верхней долине
 export const VIN_KEY = [[0, .00022, '#c2dcf2', '#2463b8', '#9cc6ec', 1.02, 1], [60, .00026, '#bad6f0', '#1f5cb2', '#90bfea', 1.04, 1], [118, .0011, '#c0d8ec', '#3f78bc', '#a6cae8', 1, 1.04], [150, .0004, '#b2d0ee', '#1a55ac', '#84b6e8', 1.06, 1], [352, .0004, '#a8cbf0', '#1248a0', '#74abe6', 1.1, .97], [382, .0085, '#c6d8e8', '#7ea6ce', '#b8d0e6', .8, 1.14], [402, .0075, '#c4d6e8', '#7ea6ce', '#b4cde6', .82, 1.12], [426, .0006, '#a8caf0', '#0f429a', '#6aa4e4', 1.12, .96], [540, .0003, '#a0c4ee', '#07307e', '#5490dc', 1.18, .94]];

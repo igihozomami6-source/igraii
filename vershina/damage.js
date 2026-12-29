@@ -1,6 +1,6 @@
 // Поломки: вмятины на кузове, оторванное колесо, которое катится само, и точки ремонта сбоку от дороги.
 import * as THREE from './lib/three.module.js';
-import { groundH, surfaceAt } from './terrain.js?v=57';
+import { groundH, surfaceAt } from './terrain.js?v=58';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), rnd = Math.random;
 
 // ---------- вмятины: сдвигаем вершины кузова у места удара, исходные держим для ремонта

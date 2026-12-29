@@ -1,22 +1,22 @@
 import * as THREE from './lib/three.module.js';
-import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=57';
-import { ZH } from './kili_land.js?v=57';
-import { Car, CFGS } from './physics.js?v=57';
-import { buildTrail } from './logs.js?v=57';
-import { buildWinter } from './winter.js?v=57';
-import { buildRepair, createWheels, dent, undent } from './damage.js?v=57';
-import { makeFire } from './fire.js?v=57';
-import { makeWinch } from './winch.js?v=57';
-import { makeWipers } from './wipers.js?v=57';
-import { createBreaks } from './breakoff.js?v=57';
-import { carU, LOW, setWinter } from './carmodel.js?v=57';
-import { VEH } from './vehicles.js?v=57';
-import { buildWorld, preload, U, camp } from './world.js?v=57';
-import { Post } from './post.js?v=57';
-import { createAudio } from './sound.js?v=57';
-import { createGarage } from './garage.js?v=57';
-import { createCoop, roomMap } from './coop.js?v=57';
-import { createGhost } from './ghost.js?v=57';
+import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=58';
+import { ZH } from './kili_land.js?v=58';
+import { Car, CFGS } from './physics.js?v=58';
+import { buildTrail } from './logs.js?v=58';
+import { buildWinter } from './winter.js?v=58';
+import { buildRepair, createWheels, dent, undent } from './damage.js?v=58';
+import { makeFire } from './fire.js?v=58';
+import { makeWinch } from './winch.js?v=58';
+import { makeWipers } from './wipers.js?v=58';
+import { createBreaks } from './breakoff.js?v=58';
+import { carU, LOW, setWinter } from './carmodel.js?v=58';
+import { VEH } from './vehicles.js?v=58';
+import { buildWorld, preload, U, camp } from './world.js?v=58';
+import { Post } from './post.js?v=58';
+import { createAudio } from './sound.js?v=58';
+import { createGarage } from './garage.js?v=58';
+import { createCoop, roomMap } from './coop.js?v=58';
+import { createGhost } from './ghost.js?v=58';
 const $ = i => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rasputitsa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rasputitsa.' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
@@ -122,7 +122,7 @@ function harm(d) {
   if (wip) { const e = wip.tick(d, carU.uSnow.value > .25 || car.water > .1); if (e && playing) { audio.swish(e === 'spray'); if (e === 'spray') for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, w = wip.U.uWp.value; v1.set(s * w.z * .5, w.x, view.cab[2] + .1).applyQuaternion(model.group.quaternion).add(model.group.position); E(v1.x, v1.y, v1.z, car.v[0] + (rn() - .5) * .8, 1.6 + rn() * 1.4, car.v[2] + (rn() - .5) * .8, .012, .7, .75, .8, .5, .35, 9.8, .05); } } }
 }
 function wheelIcons() { const w = $('wh'); w.replaceChildren(...car.wh.map((_, i) => Object.assign(document.createElement('i'), { id: 'w' + i }))); w.classList.toggle('six', car.wh.length > 4); }
-function marks() { for (const b of document.querySelectorAll('[data-veh]')) b.setAttribute('aria-pressed', b.dataset.veh === veh); $('smap').value = MAPS.indexOf(MAP); $('vd').textContent = VEH[veh].d; }
+function marks() { $('sveh').value = veh; $('smap').value = MAPS.indexOf(MAP); $('vd').textContent = VEH[veh].d; }
 let winchLine, beam; const DPR = Math.min(devicePixelRatio || 1, 2); let pr = Math.min(1, Math.sqrt((Q.low ? 1.3e6 : 3.2e6) / (innerWidth * innerHeight * DPR * DPR))), grow = 3;
 let rs = ''; function resize(force) { const w = innerWidth, h = innerHeight, k = DPR * pr, key = [w, h, k].join(); if (key === rs || !w || !h) return; rs = key; renderer.setPixelRatio(1); renderer.setSize(Math.round(w * k), Math.round(h * k), false); post.size(Math.round(w * k), Math.round(h * k)); cam.aspect = w / h; cam.fov = w < h ? 66 : 52; cam.updateProjectionMatrix(); }
 const roadYaw = i => { const L = T.roads[0].p, n = L.length, a = L[(i + n) % n], b = L[(i + 4) % n]; return Math.atan2(b[0] - a[0], b[1] - a[1]); };
@@ -193,7 +193,7 @@ $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); $('load')
 function ghostNote() { const g = ghost?.best; $('gnote').textContent = !ghost?.on ? '' : g ? `Полупрозрачная машина повторит ваш лучший заезд: ${MAP.lap ? lapF(g.t) : fmt(g.t)}, ${VEH[g.veh].n}` : `Призрак появится, когда вы ${MAP.lap ? 'проедете полный круг' : 'доедете до вершины'} на этой трассе`; }
 function ghostBtn() { $('bghost').textContent = ghost?.on ? 'Включён' : 'Выключен'; ghostNote(); } $('bghost').addEventListener('click', () => { ghost?.toggle(); ghostBtn(); });
 $('btime').addEventListener('click', () => act.KeyT()); $('bq').addEventListener('click', () => { store.set('low', !Q.low); location.reload(); }); $('bq').textContent = Q.low ? 'Быстрая' : 'Высокая';
-for (const b of document.querySelectorAll('[data-veh]')) b.addEventListener('click', () => { if (car && b.dataset.veh !== veh) { setVehicle(b.dataset.veh); mission.restart(); } });
+$('sveh').addEventListener('change', e => { const k = e.target.value; e.target.blur(); if (!car) { marks(); return; } if (k !== veh) { setVehicle(k); mission.restart(); } });
 $('smap').addEventListener('change', e => { const m = +e.target.value; if (MAPS[m] === MAP || coop?.pick(m)) return; store.set('map', m); location.reload(); });
 // ---------- звук
 const audio = createAudio({ get: () => ({ car, veh, cam, wx: world?.wx }), map: MAP });

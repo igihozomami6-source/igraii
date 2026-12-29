@@ -1,9 +1,9 @@
 // Призрак: полупрозрачная машина, которая повторяет ваш лучший заезд на этой трассе. Ни с чем не сталкивается.
 // Записи лежат в IndexedDB этого браузера: 't.<трасса>.<машина>' лучший заезд, 'run.<трасса>' начатый подъём.
 import * as THREE from './lib/three.module.js';
-import { MAP } from './terrain.js?v=57';
-import { CFGS } from './physics.js?v=57';
-import { VEH } from './vehicles.js?v=57';
+import { MAP } from './terrain.js?v=58';
+import { CFGS } from './physics.js?v=58';
+import { VEH } from './vehicles.js?v=58';
 const N = 8, STEP = .2, MAX = 40000 * N; // точка записи: время, место, поворот
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
