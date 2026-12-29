@@ -1,8 +1,8 @@
 // Водитель: гоночный комбинезон, шлем с козырьком и очками, ремни. Руки держат руль, перехватывают его в повороте.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { part, C } from './animals.js?v=64';
-import { carU } from './carmodel.js?v=64';
+import { part, C } from './animals.js?v=65';
+import { carU } from './carmodel.js?v=65';
 const TAU = Math.PI * 2, PI = Math.PI, V = THREE.Vector3, Y = new V(0, 1, 0), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const SUIT = '#23282e', RED = '#c8341c', WHITE = '#e6e3da', BLK = '#0e0f11', SKIN = '#b5805e', GREY = '#6d747a';
 let mats;

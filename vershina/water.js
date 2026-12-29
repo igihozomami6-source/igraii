@@ -1,7 +1,7 @@
 // Вода всех трасс: волны, течение, глубина, блики на дне, пена, следы машины, дождь
 // и отражение берегов, деревьев и мостов по прошлому кадру (его готовит post.js).
 import * as THREE from './lib/three.module.js';
-import { Q as QL } from './lite.js?v=64';
+import { Q as QL } from './lite.js?v=65';
 export const WET = { rf: { value: null }, pv: { value: new THREE.Matrix4() }, on: { value: 0 }, seen: false };
 // Текстура волн, бесшовная: наклон x и z, высота, кружево (блики на дне и пена)
 let WT = null; function waves() { if (WT) return WT; const S = 512, H = new Float32Array(S * S), TAU = Math.PI * 2; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, cx = new Float32Array(S), sx = new Float32Array(S), cz = new Float32Array(S), sz = new Float32Array(S);

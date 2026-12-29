@@ -1,9 +1,9 @@
 // Призрак: полупрозрачная машина, которая повторяет ваш лучший заезд на этой трассе. Ни с чем не сталкивается.
 // Записи лежат в IndexedDB этого браузера: 't.<трасса>.<машина>' лучший заезд, 'run.<трасса>' начатый подъём.
 import * as THREE from './lib/three.module.js';
-import { MAP } from './terrain.js?v=64';
-import { CFGS } from './physics.js?v=64';
-import { VEH } from './vehicles.js?v=64';
+import { MAP } from './terrain.js?v=65';
+import { CFGS } from './physics.js?v=65';
+import { VEH } from './vehicles.js?v=65';
 const N = 8, STEP = .2, MAX = 40000 * N; // точка записи: время, место, поворот
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
@@ -31,14 +31,17 @@ function makeBody(k) {
   pair(merge(m.group, m.wheels), G); const wheels = m.wheels.map(w => { const o = new THREE.Group(); o.rotation.order = 'YXZ'; pair(merge(w), o); G.add(o); return o; }); return { G, wheels, geo: () => G.traverse(o => o.geometry?.dispose()) }; }
 
 export function createGhost({ store, scene, T, mission, ctx, changed }) {
-  let on = store.get('ghost', true), B = null, body = null, bodyK = '', rec = [], whole = false, veh = '', job = 0, cur = 0, ang = 0, lx = null, txt = '', txtAt = -1, near = 1e9, ses = 0;
+  let on = store.get('ghost', true), B = null, body = null, bodyK = '', own = null, ownK = '', rec = [], whole = false, veh = '', job = 0, cur = 0, ang = 0, lx = null, txt = '', txtAt = -1, near = 1e9, ses = 0;
   const L = T.roads[0].p, n = L.length, lap = !!MAP.lap, i0 = lap ? T.marks[0].i : 0, key = k => `t.${MAP.id}.${k}`, runK = 'run.' + MAP.id;
   // ---------- запись
   const push = t => { const { car } = ctx(); if (rec.length < MAX) rec.push(t, ...car.p, ...car.q); };
   const begin = () => { ses++; rec = []; whole = true; cur = 0; txt = ''; txtAt = -1; };
   // лучший заезд на этой машине, а если его ещё нет, самый быстрый на любой другой
-  async function pick() { const me = ++job; veh = ctx().veh; let g = await get(key(veh)); if (!good(g)) { g = null; for (const k of Object.keys(VEH)) { const q = await get(key(k)); if (good(q) && (!g || q.t < g.t)) g = q; } } if (me !== job) return; B = g ? { ...g, prog: along(g.d) } : null; cur = 0; dress(); changed?.(); }
-  function dress() { if (!on || !B) { if (body) body.G.visible = false; return; } if (bodyK === B.veh) return; if (body) { scene.remove(body.G); body.geo(); } bodyK = B.veh; body = makeBody(bodyK); body.G.visible = false; scene.add(body.G); }
+  async function pick() { const me = ++job; veh = ctx().veh; let g = await get(key(veh)); if (!good(g)) { g = null; for (const k of Object.keys(VEH)) { const q = await get(key(k)); if (good(q) && (!g || q.t < g.t)) g = q; } } if (me !== job) return; B = g ? { ...g, prog: along(g.d) } : null; cur = 0; dress(); prep(); changed?.(); }
+  // машина-призрак своей марки собирается заранее, пока открыто меню: на финише её остаётся только показать
+  const park = (b, k) => { if (own) { scene.remove(own.G); own.geo(); } own = b; ownK = k; b.G.visible = false; scene.add(b.G); };
+  function prep() { const k = veh; if (on && k && bodyK !== k && ownK !== k) park(makeBody(k), k); }
+  function dress() { if (!on || !B) { if (body) body.G.visible = false; return; } if (bodyK === B.veh) return; const b = body, k = bodyK; bodyK = B.veh; if (ownK === bodyK) { body = own; own = null; ownK = ''; } else body = makeBody(bodyK); if (b) { b.G.visible = false; if (k === veh && !own) { own = b; ownK = k; } else { scene.remove(b.G); b.geo(); } } body.G.visible = false; scene.add(body.G); }
   // где вдоль дороги был призрак в каждой точке записи: по этому считается отставание
   function along(d) { const P = new Float32Array(d.length / N); let b = i0, top = 0; for (let k = 0; k < P.length; k++) { const x = d[k * N + 1], z = d[k * N + 3], D = i => (L[i][0] - x) ** 2 + (L[i][1] - z) ** 2, far = D(b) > 1600; let m = 1e9, bi = b; if (far) for (let i = 0; i < n; i++) { const e = D(i); if (e < m) { m = e; bi = i; } } else for (let j = -60; j <= 60; j++) { let i = b + j; if (lap) i = (i + n) % n; else if (i < 0 || i >= n) continue; const e = D(i); if (e < m) { m = e; bi = i; } } b = bi; top = Math.max(top, rel(b, d[k * N])); P[k] = top; } return P; }
   const rel = (i, t) => { if (!lap) return i; const r = (i - i0 + n) % n; return r > n * .9 && t < 20 ? 0 : r; };
@@ -51,7 +54,7 @@ export function createGhost({ store, scene, T, mission, ctx, changed }) {
     p0.set(...v); qa.fromArray(d, a + 4); if (!hop) qa.slerp(qb.fromArray(d, b + 4), u); }
   const O = {
     begin, get on() { return on; }, get best() { return B; }, get rec() { return rec; }, get whole() { return whole; }, get body() { return body; }, pick,
-    toggle() { on = !on; store.set('ghost', on); dress(); return on; },
+    toggle() { on = !on; store.set('ghost', on); dress(); prep(); return on; },
     // заезд, часть которого не записана (приехали к другу, старое сохранение), призраком не станет
     spoil() { ses++; whole = false; rec = []; },
     // подъём можно продолжить завтра: начало записи ждёт вместе с сохранением
@@ -71,5 +74,5 @@ export function createGhost({ store, scene, T, mission, ctx, changed }) {
     line(busy) { if (!on || !B || busy || !running() || mission.at === undefined) return ''; const t = mission.t; if (Math.abs(t - txtAt) < .35) return txt; txtAt = t; const P = B.prog, r = rel(mission.at, t), k = find(i => P[i] >= r, P.length); if (k >= P.length || t < 3) return txt = ''; const e = t - B.d[k * N], s = Math.abs(e); if (s < (lap ? .3 : 1)) return txt = innerWidth < 420 ? 'Вровень' : 'Вровень с призраком'; const v = lap ? s.toFixed(1).replace('.', ',') + ' с' : s < 60 ? Math.round(s) + ' с' : `${s / 60 | 0} мин ${Math.round(s % 60)} с`; if (innerWidth < 420) return txt = `Призрак: ${e < 0 ? '−' : '+'}${v}`; return txt = e < 0 ? `Вы впереди призрака на ${v}` : `Призрак впереди на ${v}`; },
     map(g, S, ox, oy, W) { if (!body?.G.visible) return; const x = clamp(S(p0.x) - ox, 8, W - 8), y = clamp(S(p0.z) - oy, 8, W - 8); g.fillStyle = '#7ad3ff'; g.strokeStyle = '#06202c'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.stroke(); },
     get dist() { return near; }
-  }; pick(); return O;
+  }; O.first = pick(); return O;
 }

@@ -1,10 +1,10 @@
 // «Денали», Аляска, путь первовосходителей 1913 года: озеро Уандер, брод Мак-Кинли, тайга и красная тундра, перевал Мак-Гонагалл, три ледопада, гребень Карстенса, ледник Харпера, вершина с флагами.
 import * as THREE from './lib/three.module.js';
-import { tex } from './tex.js?v=64';
-import { summitFlags } from './flags.js?v=64';
-import { FORD, MAP, HALF, SIZE, groundH, noise, fbm, smooth } from './terrain.js?v=64';
-import { builder } from './elbrus.js?v=64';
-import { alpKit, farRange } from './alp.js?v=64';
+import { tex } from './tex.js?v=65';
+import { summitFlags } from './flags.js?v=65';
+import { FORD, MAP, HALF, SIZE, groundH, noise, fbm, smooth } from './terrain.js?v=65';
+import { builder } from './elbrus.js?v=65';
+import { alpKit, farRange } from './alp.js?v=65';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 // погода по высоте: холодное ясное утро осени, облака ложатся на тундру у перевала, на перевале Денали ветер и мгла
 export const DEN_KEY = ZH => [[0, .00036, '#b9d0e4', '#2f6fbc', '#9cc2e6', 1.04, 1], [60, .0004, '#b4cde4', '#2a69b8', '#94bde6', 1.04, 1], [104, .0011, '#bccddc', '#5486bc', '#aac8e2', .98, 1.04], [134, .0062, '#c0ced9', '#86a7c4', '#bcd0e0', .78, 1.12], [150, .0056, '#c4d4e2', '#7fa8cf', '#bcd4e8', .84, 1.12], [ZH[3] + 12, .0006, '#b2cfee', '#1d58b0', '#86b8ea', 1.08, 1], [330, .0004, '#a8caf0', '#134ca4', '#74abe6', 1.12, .97], [522, .0005, '#a4c8f0', '#0c3c94', '#649ee2', 1.14, .95], [546, .008, '#c4d6e8', '#7ea6ce', '#b6cfe6', .82, 1.13], [556, .0068, '#c2d5e8', '#7ea6ce', '#b2cce6', .84, 1.1], [572, .0004, '#a0c4ee', '#07307e', '#5490dc', 1.18, .94]];

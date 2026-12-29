@@ -1,9 +1,9 @@
 // Багги: трубчатый каркас, два ковша, мотор сзади, длинные рычаги и пружины наружу.
-import { detail } from './detail.js?v=64';
+import { detail } from './detail.js?v=65';
 import * as THREE from './lib/three.module.js';
-import { makeDriver } from './driver.js?v=64';
-import { kit, makeWheel } from './carmodel.js?v=64';
-import { tools } from './vehicles.js?v=64';
+import { makeDriver } from './driver.js?v=65';
+import { kit, makeWheel } from './carmodel.js?v=65';
+import { tools } from './vehicles.js?v=65';
 const PI = Math.PI, H = PI / 2;
 const num = (K, t) => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f2efe6'; g.beginPath(); g.ellipse(256, 128, 150, 112, 0, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 9; g.stroke(); g.fillStyle = '#111'; g.font = 'italic 900 168px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 248, 138); const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return K.dirty(new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }), .8); };
 class Helix extends THREE.Curve { constructor(r, n) { super(); this.r = r; this.n = n; } getPoint(t, o = new THREE.Vector3()) { const a = t * this.n * PI * 2; return o.set(Math.cos(a) * this.r, t - .5, Math.sin(a) * this.r); } }
