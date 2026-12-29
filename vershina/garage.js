@@ -1,8 +1,8 @@
 // Гараж: игровые монеты, магазин (цвет, шины, диски, двигатель) и профиль игрока.
 // Всё хранится в этом браузере. Настоящих денег здесь нет.
 import * as THREE from './lib/three.module.js';
-import { kit, makeWheel } from './carmodel.js?v=60';
-import { VEH } from './vehicles.js?v=60';
+import { kit, makeWheel } from './carmodel.js?v=61';
+import { VEH } from './vehicles.js?v=61';
 
 const PAINT = [
   { id: 'stock', n: 'Заводской', p: 0 },
@@ -36,7 +36,8 @@ const ENG = [
 const FEEL = {
   truck: { sr: 1, th: 1.5, g: { _: .86, mud: 1.06, moor: 1, forest: 1 } }, sobol: { sr: 1.35, th: 2.2, g: { _: .94, mud: 1, forest: 1, moor: 1 } },
   sedan: { sr: 2.5, th: 4, g: { dirt: 1.07, gravel: 1.08, sav: 1.07, rock: 1.04, mud: .88, forest: .95, moor: .94 } }, buggy: { sr: 2.6, th: 4.4, g: { sav: 1.06, scree: 1.08, mud: 1.04 } },
-  ram: { sr: 1.6, th: 3.2, g: { _: 1, sav: 1.06, dirt: 1.03, mud: 1.1, moor: 1.06, forest: 1.05 } }, jeep: { sr: 1.75, th: 2.7, g: { _: 1, rock: 1.1, scree: 1.06, river: 1.06, wood: 1.05, mud: 1.03 } }
+  ram: { sr: 1.6, th: 3.2, g: { _: 1, sav: 1.06, dirt: 1.03, mud: 1.1, moor: 1.06, forest: 1.05 } }, jeep: { sr: 1.75, th: 2.7, g: { _: 1, rock: 1.1, scree: 1.06, river: 1.06, wood: 1.05, mud: 1.03 } },
+  jimny: { sr: 2.3, th: 3.4, g: { _: 1, rock: 1.07, scree: 1.06, forest: 1.05, wood: 1.04, mud: 1, moor: 1.05 } }
 };
 // подвеска: dy - на сколько выше кузов, k - жёсткость, c - амортизаторы, a - стабилизаторы, t - прибавка хода
 const SUSP = [

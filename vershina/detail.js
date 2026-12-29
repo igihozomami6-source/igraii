@@ -78,6 +78,10 @@ export function detail(kind, K, S = null) {
       for (const x of [.3, .62]) add(black, cyl(.012, .012, 16).rotateX(H), s * x, -.12, -3.0); shackle(s * .6, -.24, 2.86); add(dark, cyl(.012, .006, 16).rotateZ(H), s * (X(.22, .43, .97) + .006), .44, .2);
       flap(s * .86, -.42, -2.44); for (const z of [-1.0, -1.7, -2.4]) { add(steel, box(.02, .05, .03, .006), s * .8, .56, z); add(steel, new THREE.TorusGeometry(.022, .006, 8, 16), s * .78, .53, z, 0, H); } });
     const y = Yt(0, -.35, 1.1); add(K.paint, new THREE.ConeGeometry(.045, .09, 20).scale(.5, 1, 1.6), 0, y + .035, -.38, -.35); add(refl, cyl(.009, .006, 14).rotateX(H), 0, .3, -2.995);
+  } else if (kind === 'jimny') {
+    under({ y: -.33, zf: 1.12, zr: -1.35, w: .44, tank: [.36, -.62] });
+    mir(s => { flap(s * .7, -.42, -1.53); for (const z of [.44, -.42]) bolt(s * (X(z, -.2, .73) + .012), -.23, z, 'x', .006); for (const z of [.3, -.3]) bolt(s * .79, -.318, z, 'x', .007, dark); });
+    ext(.45, .16, -1.4);
   } else if (kind === 'jeep') {
     under({ y: -.33, zf: 1.4, zr: -1.7, w: .5, tank: [.42, -.95] });
     mir(s => { for (const z of [.1, -.6, -1.4]) bolt(s * (X(z, 1.05, .6) + .0), 1.05, z, 'x', .007, dark);

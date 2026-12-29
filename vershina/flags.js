@@ -1,6 +1,6 @@
 // Флаги стран: рисунок на холсте, полотнище полощется на ветру.
 import * as THREE from './lib/three.module.js';
-import { groundH } from './terrain.js?v=60';
+import { groundH } from './terrain.js?v=61';
 const uT = { value: 0 }, cache = {}, TAU = Math.PI * 2;
 const bands = (c, w, h, L) => { let y = 0; const s = L.reduce((a, b) => a + b[1], 0); for (const [col, k] of L) { c.fillStyle = col; c.fillRect(0, y, w, h * k / s + 1); y += h * k / s; } };
 const poly = (c, col, P) => { c.fillStyle = col; c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };

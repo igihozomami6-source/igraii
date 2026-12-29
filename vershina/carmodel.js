@@ -1,8 +1,8 @@
 // Модель внедорожника: всё собрано из кода, без готовых моделей.
-import { detail } from './detail.js?v=60';
+import { detail } from './detail.js?v=61';
 import * as THREE from './lib/three.module.js';
-import { makeDriver } from './driver.js?v=60';
-import { RIMS } from './rims.js?v=60';
+import { makeDriver } from './driver.js?v=61';
+import { RIMS } from './rims.js?v=61';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
 export const LOW = { v: false };   // упрощённая геометрия для телефонов
@@ -98,7 +98,7 @@ export function makeWheel(K0, { sc = 1, wd = 1, txt = '33×10.5 R15 M/T', rimC =
   const { dirty, box, cyl, dark, O } = K0;
   // --- колесо
   const R = .43, tw = .27, tyre = [], rim = [], shine = [], disc = []; const T = (a, gg, x, y, z, rx = 0, ry2 = 0, rz = 0) => { if (gg.index) gg = gg.toNonIndexed(); gg.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry2, rz)), O)); a.push(gg); };
-  const low = lowP ?? style === 'dakar', [K, th, td] = { mud: low ? [30, 1.8, 1.2] : [18, 1.7, 1.25], rock: low ? [36, 1.35, 1.1] : [25, 1.25, 1.2], rally: low ? [48, .8, .75] : [34, .7, .62], at: [30, .5, .74] }[tread] || [low ? 40 : 22, 1, 1];
+  const low = lowP ?? style === 'dakar', [K, th, td] = { mud: low ? [30, 1.8, 1.2] : [18, 1.7, 1.25], rock: low ? [36, 1.35, 1.1] : [25, 1.25, 1.2], rally: low ? [48, .8, .75] : [34, .7, .62], at: [30, .5, .74], ht: [50, .38, .42] }[tread] || [low ? 40 : 22, 1, 1];
   if (low) {   // низкопрофильная всесезонка с мелкой шашкой
     T(tyre, new THREE.LatheGeometry([[.296, -.112], [.304, -.128], [.35, -.136], [.395, -.132], [.415, -.112], [.42, -.05], [.421, 0], [.42, .05], [.415, .112], [.395, .132], [.35, .136], [.304, .128], [.296, .112]].map(a => new THREE.Vector2(...a)), 72).rotateZ(Math.PI / 2), 0, 0, 0);
     for (let i = 0; i < K; i++) for (const s of [1, -1]) { const a = (i + (s > 0 ? 0 : .5)) / K * Math.PI * 2, L = (b, w, h, d, x, r, tw2 = 0) => { const gg = box(w, h * th, d * td, .004); gg.rotateY(tw2); gg.translate(x, r, 0); gg.rotateX(a + b); T(tyre, gg, 0, 0, 0); }; L(0, .052, .022, .046, s * .098, .42, s * .12); L(.05, .042, .022, .036, s * .046, .421, -s * .4); if (s > 0) L(.02, .03, .022, .04, 0, .422, .5); L(.0, .016, .03, .028, s * .131, .4); }

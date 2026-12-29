@@ -1,12 +1,12 @@
 // Игра вдвоём по ссылке: машина друга на той же трассе, столкновения машин, общие колеи и поваленные деревья.
 // Каждый считает свою машину сам, машина друга досчитывается вперёд на время задержки, удар делится между обеими по массам.
 import * as THREE from './lib/three.module.js';
-import { connect } from './net.js?v=60';
-import { MAPS, MAP, heightAt, deformAt, surfaceAt, stamp } from './terrain.js?v=60';
-import { CFGS } from './physics.js?v=60';
-import { VEH } from './vehicles.js?v=60';
-import { carU } from './carmodel.js?v=60';
-import { dent, undent, createWheels } from './damage.js?v=60';
+import { connect } from './net.js?v=61';
+import { MAPS, MAP, heightAt, deformAt, surfaceAt, stamp } from './terrain.js?v=61';
+import { CFGS } from './physics.js?v=61';
+import { VEH } from './vehicles.js?v=61';
+import { carU } from './carmodel.js?v=61';
+import { dent, undent, createWheels } from './damage.js?v=61';
 const HOME = 'https://igihozomami6-source.github.io/avtoviktorina/rasputitsa/', DT = 1 / 240, $ = i => document.getElementById(i);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mad = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const num = (x, m = 1e4) => Number.isFinite(x) ? clamp(x, -m, m) : 0, vec = (a, n, m) => Array.from({ length: n }, (_, i) => num(a?.[i], m)), rd = (x, k = 1000) => Math.round(x * k) / k;
