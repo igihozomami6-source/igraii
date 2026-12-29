@@ -53,7 +53,7 @@ export function buildRam(color = '#a3150f') {
   const zf = Sh => { const c = new Map(); return (x, y) => { const k = Math.round(x * 25) + ',' + Math.round(y * 25); if (!c.has(k)) { const q = Sh.at('z', Math.max(.004, x), y); c.set(k, q ? q.p.z : 2.74 - .27 * x * x); } return c.get(k); }; }, G2 = (x, y) => 2.745 - .27 * x * x - .3 * Math.max(0, y - .3) ** 2;
   add(gloss, honey(gp, (x, y) => G2(x, y) - .006)); add(gloss, honey(mp, (x, y) => G2(x, y) - .012));
   mir(s => { const e = [[0, .392], [.53, .392], [.632, .24], [.588, .118], [.445, .115], [.34, .218], [0, .222]].map(([x, y]) => P(s, x, y, G2(x, y) + .014)); line(satin, e, .009); const f = [[0, .165], [.29, .165], [.385, .08]].map(([x, y]) => P(s, x, y, G2(x, y) + .012)); line(satin, f, .008); });
-  add(satin, box(.3, .034, .02, .008), 0, .312, G2(0, .312) + .008);
+  for (const q of letters('RAM', .088, { wide: 1.72, depth: .02, bevel: .004 })) add(satin, q, 0, .312, G2(0, .312) + .004); for (const q of letters('RAM', .094, { wide: 1.72, depth: .006, bevel: 0 })) add(steel, q, 0, .312, G2(0, .312) + .0);
   // фара: чёрный корпус, два кубика линз, светодиодная черта и жёлтый поворотник снаружи
   put(gloss, lamp, { off: -.075 }); put(lens, lamp, { off: .012 }); put(gloss, lamp.take('z', strip([...lq, lq[0]], .014)), { off: .014, skirt: .09 });
   mir(s => { const L = (x, y, d = .03) => { const q = lamp.at('z', x, y) || Nz.at('z', x, y); const p = q ? q.p : { z: 2.75 - .27 * x * x }; return P(s, x, y, p.z - d); };
@@ -74,6 +74,7 @@ export function buildRam(color = '#a3150f') {
   put(gloss, S.take('x', [[1.3, -.4], [1.3, -.02], [1.26, .0], [-1.2, .06], [-1.2, -.4]], sd), { off: .004, skirt: .006 });
   const ridge = l => put(paint, S.take('x', strip(l, .016), sd), { off: .005, skirt: .01 }); 
   mir(s => { for (const z of [.33, -.61]) { const q = S.at('x', z, .435), X = s * q.p.x; add(dark, new THREE.SphereGeometry(1, 20, 12).scale(.012, .036, .06), X, .425, z - .02); add(paint, box(.034, .036, .2, .014), X + s * .024, .44, z); add(gloss, box(.03, .032, .05, .01), X + s * .014, .44, z + .122); }
+    for (const q of letters('RAM', .05, { wide: 1.7, depth: .005, bevel: .001 })) add(gloss, q, s * ((S.at('x', .9, .165)?.p.x ?? .98) + .005), .165, .97, 0, s * H);
     // узкая жабра за передним крылом
     const v = S.at('x', 1.3, .33) || { p: { x: .985 } }; add(gloss, box(.012, .24, .05, .005), s * (v.p.x + .001), .28, 1.315, 0, 0, s * -.05); for (let i = 0; i < 7; i++) add(satin, box(.012, .008, .046, .002), s * (v.p.x + .007), .19 + i * .03, 1.315);
     // зеркала
@@ -94,10 +95,10 @@ export function buildRam(color = '#a3150f') {
     add(liner, box(.1, .5, 1.76, .01), s * .85, .44, -1.98); add(liner, box(.2, .26, .95, .05), s * .72, .31, AR); add(liner, box(.02, .56, 1.2, .004), s * .53, .02, AR); add(liner, box(.02, .6, 1.1, .004), s * .58, .06, AF); add(clad, box(.13, .02, 1.78, .006), s * .87, .705, -1.98); for (const z of [-1.2, -1.75, -2.7]) add(steel, new THREE.TorusGeometry(.026, .006, 8, 18, PI).rotateY(H), s * .795, .56, z); for (let i = 0; i < 9; i++) add(liner, box(.05, .012, 1.72, .004), s * (.05 + i * .085), .206, -1.98);
     // фонари: вертикальные светодиодные полосы
     const T = (x, y, d) => { const q = tl.at('z', x, y, back); return P(s, x, y, (q ? q.p.z : -2.9) + d); }; line(lampR, [T(.845, .565, .006), T(.955, .57, .01), T(.965, .4, .01), T(.955, .19, .01), T(.85, .185, .006)], .011); line(lampR, [T(.9, .5, .012), T(.91, .4, .012), T(.895, .27, .012)], .014); add(revL, box(.05, .045, .012, .004), ...T(.895, .22, .008)); for (let i = 0; i < 8; i++) add(lampR, box(.012, .04, .035, .004), s * .985, .22 + i * .046, -2.835);
- });
+    for (const q of letters('TRX', .075, { wide: 1.55, depth: .003, bevel: 0, gap: .1, lean: .18 })) add(gloss, q, s * (Bd.at('x', -2.5, .55).p.x + .001), .55, -2.5, 0, s * H); for (const q of letters('TRX', .083, { wide: 1.55, depth: .002, bevel: 0, gap: .08, lean: .18 })) add(red, q, s * (Bd.at('x', -2.5, .55).p.x + .0003), .55, -2.5, 0, s * H); });
   add(liner, box(1.72, .04, 1.8, .01), 0, .18, -1.98); add(liner, box(1.7, .5, .05, .01), 0, .45, -1.11); add(liner, box(1.66, .48, .05, .01), 0, .44, -2.83); add(dark, box(1.7, .5, .05), 0, .2, -1.03);
-  // задний борт: ручка, спойлер
-  const zt = y => Bd.at('z', .3, y, back)?.p.z ?? -2.93; add(clad, box(1.72, .035, .1, .014), 0, .722, -2.885); add(gloss, box(.24, .05, .02, .01), 0, .61, zt(.6) - .004); add(dark, box(.03, .02, .02, .004), 0, .575, zt(.58) - .004);
+  // задний борт: крупные буквы, ручка, спойлер
+  const zt = y => Bd.at('z', .3, y, back)?.p.z ?? -2.93; for (const q of letters('RAM', .17, { wide: 1.75, depth: .014, bevel: .004 })) add(satin, q, 0, .4, zt(.4) + .008, 0, PI); add(clad, box(1.72, .035, .1, .014), 0, .722, -2.885); add(gloss, box(.24, .05, .02, .01), 0, .61, zt(.6) - .004); add(dark, box(.03, .02, .02, .004), 0, .575, zt(.58) - .004); for (const q of letters('TRX', .05, { wide: 1.6, depth: .004, bevel: .001, lean: .18 })) add(red, q, -.6, .235, zt(.24) + .001, 0, PI);
   // ---------- запаска в кузове на стойке
   const spare = new THREE.Group();
   // ================= бамперы
