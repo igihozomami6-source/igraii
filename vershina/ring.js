@@ -1,12 +1,12 @@
 // «Кольцо стихий»: город у моря, набережная с колесом обозрения, поле, лес, скалы, снежный перевал, пляж и погода вдоль круга.
 import * as THREE from './lib/three.module.js';
-import { tex } from './tex.js?v=56';
+import { tex } from './tex.js?v=57';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { N, CELL, HALF, SIZE, groundH, noise, fbm, smooth, rimAt } from './terrain.js?v=56';
-import { ringZone, inTown, wheat, coast } from './ring_land.js?v=56';
-import { builder } from './elbrus.js?v=56';
-import { alpKit, farRange } from './alp.js?v=56';
-import { carU } from './carmodel.js?v=56';
+import { N, CELL, HALF, SIZE, groundH, noise, fbm, smooth, rimAt } from './terrain.js?v=57';
+import { ringZone, inTown, wheat, coast } from './ring_land.js?v=57';
+import { builder } from './elbrus.js?v=57';
+import { alpKit, farRange } from './alp.js?v=57';
+import { carU } from './carmodel.js?v=57';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, V = THREE.Vector3, M4 = THREE.Matrix4;
 const RDof = (T, x, z) => { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); return i < 0 || j < 0 || i >= N || j >= N ? 0 : T.RD[j * N + i]; };
 // место у дороги по номеру точки: плюс слева по ходу, минус справа; дорога замкнута

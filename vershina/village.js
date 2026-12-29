@@ -1,7 +1,7 @@
 // Деревня «Большие Лужи»: избы, магазин, часовня, заборы, колодец, столбы с проводами.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { MAP, groundH, noise } from './terrain.js?v=56';
+import { MAP, groundH, noise } from './terrain.js?v=57';
 const PI = Math.PI, H = PI / 2;
 // Расстановка считается заранее, чтобы лес, трава и камни обходили дворы
 export function layout(T) {

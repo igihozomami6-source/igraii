@@ -1,5 +1,5 @@
 // «Кольцо стихий»: рельеф кольцевой трассы. Город у моря, поле, лес, камни, снежный перевал и пляж на одном круге.
-import { N, CELL, HALF, SIZE, DN, DC, DMAX, DZERO, FORD, BRIDGE, MAP, noise, fbm, smooth, stamp, spline, rimAt } from './terrain.js?v=56';
+import { N, CELL, HALF, SIZE, DN, DC, DMAX, DZERO, FORD, BRIDGE, MAP, noise, fbm, smooth, stamp, spline, rimAt } from './terrain.js?v=57';
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t;
 // точка кольца: x, z, высота, покрытие до следующей точки, пояс (0 пляж, 1 луг, 2 лес, 3 осыпь, 4 снег)
 // покрытие: 0 грунт, 1 грязь, 3 камни, 5 лёд, 6 снег, 8 рыхлый снег, 9 асфальт, 10 песок

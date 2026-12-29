@@ -1,8 +1,8 @@
 // Гараж: игровые монеты, магазин (цвет, шины, диски, двигатель) и профиль игрока.
 // Всё хранится в этом браузере. Настоящих денег здесь нет.
 import * as THREE from './lib/three.module.js';
-import { kit, makeWheel } from './carmodel.js?v=56';
-import { VEH } from './vehicles.js?v=56';
+import { kit, makeWheel } from './carmodel.js?v=57';
+import { VEH } from './vehicles.js?v=57';
 
 const PAINT = [
   { id: 'stock', n: 'Заводской', p: 0 },

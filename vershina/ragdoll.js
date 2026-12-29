@@ -1,6 +1,6 @@
 // Тело после удара: кости связаны суставами, гнутся, перекатываются через капот. Оболочку на них натягивает flesh.js.
 import * as THREE from './lib/three.module.js';
-import { heightAt } from './terrain.js?v=56';
+import { heightAt } from './terrain.js?v=57';
 const S01 = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, V = THREE.Vector3, Q = THREE.Quaternion, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), rnd = Math.random;
 const r1 = new V(), r2 = new V(), n0 = new V(), t0 = new V(), t1 = new V(), q0 = new Q(), q2 = new Q();
 // какие части чем скреплены: [часть, к чему, точка, предел изгиба]
