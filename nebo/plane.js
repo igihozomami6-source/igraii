@@ -1,9 +1,9 @@
 // Л-410 УВП-Э20: корпус по сечениям, окраска на холсте. Нос смотрит в -z, начало у центра масс.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { paint } from './world.js?v=14';
-import { skinDetail, wheel, mainGear, MG, pod, podLow, mainWell, mainDoor, noseDoor, noseGear, fittings, hub } from './detail.js?v=14';
-import { buildDoor, cutDoor, DOOR } from './door.js?v=14';
+import { paint } from './world.js?v=15';
+import { skinDetail, wheel, mainGear, MG, pod, podLow, mainWell, mainDoor, noseDoor, noseGear, fittings, hub } from './detail.js?v=15';
+import { buildDoor, cutDoor, DOOR } from './door.js?v=15';
 const D = Math.PI / 180, cl = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 // z, низ, верх, полуширина, степень сечения
 const FUS = [[-6.72, -.441, -.439, .001, 2], [-6.70, -.60, -.28, .17, 2], [-6.62, -.70, -.17, .30, 2], [-6.42, -.79, -.045, .42, 2.05], [-6.1, -.87, .065, .515, 2.09], [-5.7, -.93, .165, .62, 2.12], [-5.2, -.98, .28, .74, 2.16], [-4.75, -1.01, .40, .84, 2.18], [-4.46, -1.025, .47, .885, 2.18], [-4.25, -1.035, .56, .915, 2.18], [-4.05, -1.04, .68, .94, 2.2], [-3.8, -1.045, .79, .97, 2.24], [-3.4, -1.05, .92, 1.0, 2.3], [-2.95, -1.05, .97, 1.025, 2.36], [-2.78, -1.05, 1.10, 1.03, 2.38], [-2.6, -1.05, 1.262, 1.035, 2.4], [-2.1, -1.05, 1.225, 1.04, 2.4], [-1.3, -1.05, 1.14, 1.04, 2.4], [-.6, -1.05, 1.12, 1.04, 2.4], [1.2, -1.05, 1.12, 1.04, 2.4], [2.4, -1.02, 1.12, 1.03, 2.4], [3.4, -.86, 1.11, .97, 2.35], [4.4, -.58, 1.08, .82, 2.25], [5.4, -.22, 1.02, .60, 2.15], [6.3, .14, .94, .37, 2.05], [7.0, .42, .84, .18, 2], [7.35, .58, .74, .06, 2]];

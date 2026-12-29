@@ -1,8 +1,8 @@
 // Правая рука командира в концовке: плечо, локоть, кисть. Ладонь ложится на обшивку и повторяет её кривизну.
 import * as THREE from './lib/three.module.js';
-import { handData } from './capt.js?v=14';
-import { noseIn } from './plane.js?v=14';
-import { armMat } from './human.js?v=14';
+import { handData } from './capt.js?v=15';
+import { noseIn } from './plane.js?v=15';
+import { armMat } from './human.js?v=15';
 const V = (...a) => new THREE.Vector3(...a), Q = () => new THREE.Quaternion(), cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const S = V(-.178, 1.365, 0), E = V(-.240, 1.108, 0), W = V(-.250, .868, .006), X = V(1, 0, 0), UP = E.distanceTo(S), FO = W.distanceTo(E);
 const frame = (d, h) => { const y = d.clone().normalize(), x = h.clone().addScaledVector(y, -h.dot(y)).normalize(); return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, V().crossVectors(x, y))); };

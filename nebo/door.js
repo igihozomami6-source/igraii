@@ -1,9 +1,9 @@
 // Дверь Л-410 сзади слева: узкая створка спереди на вертикальных петлях и широкая, которая поднимается вверх.
 // Пока дверь закрыта, борт цельный. Когда открывается, проём вырезается в обшивке, за ним виден салон.
 import * as THREE from './lib/three.module.js';
-import { hook } from './sky.js?v=14';
+import { hook } from './sky.js?v=15';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { paint } from './world.js?v=14';
+import { paint } from './world.js?v=15';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ease = x => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 // проём в координатах самолёта; FLOOR: верх пола
 export const DOOR = { z0: 1.62, zm: 1.93, z1: 2.86, y0: -.78, y1: .70, r: .10, floor: -.72 };

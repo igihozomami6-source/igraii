@@ -1,10 +1,10 @@
 // Аэропорт и 80 км вокруг него: рельеф, спутниковая основа (Copernicus Sentinel-2), здания и полосы из Overture/OSM.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { U, SKY, hook } from './sky.js?v=14';
-import { ils } from './physics.js?v=14';
-import { Life } from './life.js?v=14';
-import { Apron } from './apron.js?v=14';
+import { U, SKY, hook } from './sky.js?v=15';
+import { ils } from './physics.js?v=15';
+import { Life } from './life.js?v=15';
+import { Apron } from './apron.js?v=15';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), D = Math.PI / 180, IN = 20480, OUT = 81920, N = 513;
 export const PORTS = {
   vas: { name: 'Васьково', full: 'Васьково, Архангельск', code: 'УЛАХ', sign: 'ВАСЬКОВО', term: [335.8, -152.3], num: ['12', '30'], w: 32, th: 9, tower: 13, tree: 15, tc: [.5, .2, .3], lat: 64.4416, lon: 40.4224, wall: '#e4e2da', glass: '#3a5f86' },

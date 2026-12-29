@@ -1,5 +1,5 @@
 // Простое управление: игрок задаёт вверх-вниз, влево-вправо, газ и шасси. Закрылки, скорость, выравнивание и пробег автомат берёт на себя.
-import { ils, KMH } from './physics.js?v=14';
+import { ils, KMH } from './physics.js?v=15';
 const D = Math.PI / 180, cl = (x, a, b) => Math.min(b, Math.max(a, x)), wrap = a => ((a + 540) % 360) - 180;
 // c: up, turn, gas от -1 до 1, brake; b: следующий маяк {x,y,z} или null
 export function simple(p, mode, rt, c, dt, b) {

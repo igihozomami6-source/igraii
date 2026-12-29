@@ -1,5 +1,5 @@
 // Второй пилот: ведёт самолёт сам. Им же проверяются все рейсы.
-import { ils, KMH } from './physics.js?v=14';
+import { ils, KMH } from './physics.js?v=15';
 const D = Math.PI / 180, cl = (x, a, b) => Math.min(b, Math.max(a, x));
 export function copilot(p, mode, rt) { const k = ils(rt.rw, rt.dir, p.pos), I = p.inp, v = p.ias * KMH, hd = t => ((t - p.hdg + 540) % 360) - 180, bmax = rt.soft ? 18 : 24; let thT, ph = 0; if (p.icing || p.ice > .05) p.boots = true;
   if (mode === 'to') { p.lever = Math.min(1, p.lever + .012); p.rev = 0; p.flapSel = p.agl > 120 || p.flapUp ? 0 : 1; if (p.agl > 120) p.flapUp = 1; I.brake = p.lever < .9 && p.ias < 8 ? 1 : 0; if (p.agl > 8 && p.air) p.gearSel = 0; I.yaw = p.contacts ? cl(-k.t * .08 + hd(k.hdg) * .12 + p.om.y, -1, 1) : 0; thT = v > 152 || p.air ? (v > 185 ? 8.5 : v > 160 ? 7 : 5) * D : 0; const one = p.eng[0].fail || p.eng[1].fail; if (one && p.air) thT = cl(5 + (v - 175) * .12, 1, 7) * D; ph = p.air ? cl(hd(k.hdg), -15, 15) * D : 0; if (v > 300) p.lever = .8; }
