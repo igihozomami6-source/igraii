@@ -1,9 +1,9 @@
 // «Эверест», Непал, путь через Южное седло: аэродром Луклы, мост над Дудх-Коси, Намче-Базар, монастырь Тенгбоче, базовый лагерь, ледопад Кхумбу, стена Лхоцзе, ступень Хиллари, вершина с флагами Непала, Китая и России.
 import * as THREE from './lib/three.module.js';
-import { summitFlags } from './flags.js?v=59';
-import { FORD, MAP, HALF, groundH, noise, fbm, smooth } from './terrain.js?v=59';
-import { builder } from './elbrus.js?v=59';
-import { alpKit, farRange } from './alp.js?v=59';
+import { summitFlags } from './flags.js?v=60';
+import { FORD, MAP, HALF, groundH, noise, fbm, smooth } from './terrain.js?v=60';
+import { builder } from './elbrus.js?v=60';
+import { alpKit, farRange } from './alp.js?v=60';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const FL5 = ['#2a5fae', '#f4f4ee', '#d02a22', '#2f8f46', '#f0c22a']; // лунгта: небо, воздух, огонь, вода, земля
 // погода: ясное утро в долинах, облака у Тенгбоче, выше тёмное небо, на гребне ветер со снегом

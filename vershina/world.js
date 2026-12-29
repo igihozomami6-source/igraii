@@ -1,17 +1,17 @@
 // Картинка мира: земля с настоящей колеёй, лес, папоротник, река, мост, дождь.
-import { buildTrees } from './trees.js?v=59';
+import { buildTrees } from './trees.js?v=60';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { img, load } from './tex.js?v=59';
-import { createWater } from './water.js?v=59';
-import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=59';
-import { layout, buildVillage } from './village.js?v=59';
-import { cityLayout, buildCity } from './city.js?v=59';
-import { buildLife, loadHerds } from './life.js?v=59';
-import { zoneAt, ZH } from './kili_land.js?v=59';
-import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=59';
-import { ringUnder } from './ring.js?v=59';
-import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=59';
+import { img, load } from './tex.js?v=60';
+import { createWater } from './water.js?v=60';
+import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=60';
+import { layout, buildVillage } from './village.js?v=60';
+import { cityLayout, buildCity } from './city.js?v=60';
+import { buildLife, loadHerds } from './life.js?v=60';
+import { zoneAt, ZH } from './kili_land.js?v=60';
+import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=60';
+import { ringUnder } from './ring.js?v=60';
+import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=60';
 export { camp };
 export const U = { uT: { value: 0 }, uCar: { value: new THREE.Vector3() }, uRain: { value: 1 }, uFogTop: { value: new THREE.Color() }, uFogK: { value: .05 } };
 // --- туман: гуще в низинах

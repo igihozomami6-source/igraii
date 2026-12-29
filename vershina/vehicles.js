@@ -1,11 +1,11 @@
 // Список машин и общие приёмы сборки деталей. Сами модели: carmodel.js (внедорожник) и real.js (по фото настоящих машин).
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { buildCar } from './carmodel.js?v=59';
-import { buildBuggy } from './buggy.js?v=59';
-import { buildSobol, buildPorsche, buildUral } from './real.js?v=59';
-import { buildRam } from './ram.js?v=59';
-import { buildWrangler } from './wrangler.js?v=59';
+import { buildCar } from './carmodel.js?v=60';
+import { buildBuggy } from './buggy.js?v=60';
+import { buildSobol, buildPorsche, buildUral } from './real.js?v=60';
+import { buildRam } from './ram.js?v=60';
+import { buildWrangler } from './wrangler.js?v=60';
 const PI = Math.PI, H = PI / 2;
 // общие приёмы поверх набора деталей
 export function tools(K, mid) {

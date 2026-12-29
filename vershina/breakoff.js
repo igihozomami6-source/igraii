@@ -1,6 +1,6 @@
 // Что отлетает от ударов: фары, фонари, зеркала, двери, стёкла, запаска. Деталь вырезается из готовой модели в момент удара, до этого лишней работы нет.
 import * as THREE from './lib/three.module.js';
-import { groundH } from './terrain.js?v=59';
+import { groundH } from './terrain.js?v=60';
 const V3 = THREE.Vector3, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), rnd = Math.random, rs = () => rnd() * 2 - 1;
 // Двери по швам кузова [z, y]; x0: где кончается салон; mir: зеркало [x, y0, y1, z0, z1]; lamp: половина размера фары [x, y]
 const arc = (z, y, r, a0, a1, n = 7) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; return [z + Math.cos(a) * r, y + Math.sin(a) * r]; });

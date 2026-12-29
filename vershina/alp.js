@@ -1,8 +1,8 @@
 // Снежная мастерская для больших гор: палатки, стенки из снежных кирпичей, вехи, верёвки, сераки, скальные башни, дальний хребет.
 import * as THREE from './lib/three.module.js';
 import { mergeVertices } from './lib/addons/utils/BufferGeometryUtils.js';
-import { LODS } from './stone.js?v=59';
-import { HALF, groundH, noise, fbm, smooth } from './terrain.js?v=59';
+import { LODS } from './stone.js?v=60';
+import { HALF, groundH, noise, fbm, smooth } from './terrain.js?v=60';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 export const TENT = [['#e2701c', '#f0a53a'], ['#d8b21e', '#8d9196'], ['#c4302a', '#e8e4da'], ['#2c7fb8', '#9ed0ea'], ['#e0641e', '#4a4f55'], ['#f0c020', '#e2701c']];
 // граница скалы и снега считается в каждой точке экрана, поэтому остаётся чёткой; ниже low лежит долина
