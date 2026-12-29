@@ -48,7 +48,7 @@ export function createAudio({ get, map }) {
   const wet = !map.kili; let V = null, loops = {}, cur = null, G = null, SL = null;
   const A = { c: null, on: false, spool: 0, bt: 0, pthr: 0, n: 0, lastGear: 1, hist: {},
     // считается заранее, до первого нажатия, чтобы «Поехали» не подвисало
-    prep(k) { const E = ENGINES[k] || ENGINES.suv; loops[k] ??= E.at.map(r => [engineLoop(E, r, 0), engineLoop(E, r, 1)]); if (!G) { G = {}; for (const t in COUNT) G[t] = Array.from({ length: COUNT[t] }, () => GRAINS[t](rnd)); SL = slush(); } import('./voices.js?v=58').then(m => { V = m.VOICES; if (this.c) this.decode(); }).catch(() => {}); },
+    prep(k) { const E = ENGINES[k] || ENGINES.suv; loops[k] ??= E.at.map(r => [engineLoop(E, r, 0), engineLoop(E, r, 1)]); if (!G) { G = {}; for (const t in COUNT) G[t] = Array.from({ length: COUNT[t] }, () => GRAINS[t](rnd)); SL = slush(); } import('./voices.js?v=59').then(m => { V = m.VOICES; if (this.c) this.decode(); }).catch(() => {}); },
     buf(a) { const b = this.c.createBuffer(1, a.length, SR); b.copyToChannel(a, 0); return b; },
     decode() { if (this.vo || !V) return; this.vo = {}; for (const k in V) { const s = atob(V[k]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const p = this.c.decodeAudioData(u.buffer, b => { this.vo[k] = b; }, () => {}); p?.catch?.(() => {}); } },
     init(c) { this.c = c; const g = this.g = c.createGain(), cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.knee.value = 10; cp.ratio.value = 5; cp.attack.value = .004; cp.release.value = .18; g.connect(cp).connect(c.destination); g.gain.value = 0;

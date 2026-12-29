@@ -1,7 +1,7 @@
 // Камень: гранёные валуны, материал скалы в трёх проекциях и скальная фактура дальних хребтов.
 import * as THREE from './lib/three.module.js';
-import { fbm, hash } from './terrain.js?v=58';
-import { ZH } from './kili_land.js?v=58';
+import { fbm, hash } from './terrain.js?v=59';
+import { ZH } from './kili_land.js?v=59';
 // глыба из сколотых плоскостей: рёбра чуть скруглены, нормали считаются от самой формы, поэтому грани чёткие и на грубой сетке
 const shape = q => { const pl = [], sy = .82 + hash(q, 41) * .3, sz = .8 + hash(q, 42) * .3; for (let k = 0; k < 13; k++) { const y = 1 - (k + .5) / 13 * 2, a = k * 2.39996 + hash(q * 7, k) * 1.5, c = Math.sqrt(1 - y * y), m = .52 + hash(k + 3, q * 5) ** 1.2 * .46; pl.push([c * Math.cos(a), y + (hash(k, q) - .5) * .35, c * Math.sin(a), m]); }
   for (const p of pl) { const l = Math.hypot(p[0], p[1], p[2]); p[0] /= l; p[1] /= l; p[2] /= l; }

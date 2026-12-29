@@ -1,22 +1,22 @@
 import * as THREE from './lib/three.module.js';
-import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=58';
-import { ZH } from './kili_land.js?v=58';
-import { Car, CFGS } from './physics.js?v=58';
-import { buildTrail } from './logs.js?v=58';
-import { buildWinter } from './winter.js?v=58';
-import { buildRepair, createWheels, dent, undent } from './damage.js?v=58';
-import { makeFire } from './fire.js?v=58';
-import { makeWinch } from './winch.js?v=58';
-import { makeWipers } from './wipers.js?v=58';
-import { createBreaks } from './breakoff.js?v=58';
-import { carU, LOW, setWinter } from './carmodel.js?v=58';
-import { VEH } from './vehicles.js?v=58';
-import { buildWorld, preload, U, camp } from './world.js?v=58';
-import { Post } from './post.js?v=58';
-import { createAudio } from './sound.js?v=58';
-import { createGarage } from './garage.js?v=58';
-import { createCoop, roomMap } from './coop.js?v=58';
-import { createGhost } from './ghost.js?v=58';
+import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=59';
+import { ZH } from './kili_land.js?v=59';
+import { Car, CFGS } from './physics.js?v=59';
+import { buildTrail } from './logs.js?v=59';
+import { buildWinter } from './winter.js?v=59';
+import { buildRepair, createWheels, dent, undent } from './damage.js?v=59';
+import { makeFire } from './fire.js?v=59';
+import { makeWinch } from './winch.js?v=59';
+import { makeWipers } from './wipers.js?v=59';
+import { createBreaks } from './breakoff.js?v=59';
+import { carU, LOW, setWinter } from './carmodel.js?v=59';
+import { VEH } from './vehicles.js?v=59';
+import { buildWorld, preload, U, camp } from './world.js?v=59';
+import { Post } from './post.js?v=59';
+import { createAudio } from './sound.js?v=59';
+import { createGarage } from './garage.js?v=59';
+import { createCoop, roomMap } from './coop.js?v=59';
+import { createGhost } from './ghost.js?v=59';
 const $ = i => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rasputitsa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rasputitsa.' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
@@ -165,7 +165,7 @@ let tT = 0; const toast = (s, t = 4) => { $('toast').textContent = s; $('toast')
 // ---------- управление
 const K = {}, inp = { gas: 0, steer: 0, hand: false, reel: false }, tch = { gas: 0, steer: 0 };
 const act = { KeyQ() { car.lowRange = !car.lowRange; toast(car.lowRange ? 'Понижайка включена: медленно, но сильно' : 'Повышенная передача'); }, KeyF() { car.lock = !car.lock; toast(car.lock ? 'Блокировки включены: все колёса крутятся вместе' : 'Блокировки выключены'); }, KeyR() { rescue(); }, KeyJ() { coop?.hop(); }, KeyG() { flip(); }, KeyC() { camMode = (camMode + 1) % 3; snapCam = true; }, KeyE() { winch(); }, KeyT() { const k = Object.keys(TIMES); setTime(k[(k.indexOf(store.get('time', 'day')) + 1) % 3]); toast(preset.n); }, KeyL() { spot.visible = cone.visible = !spot.visible; toast(spot.visible ? 'Фары включены' : 'Фары выключены'); model.lampW.emissiveIntensity = spot.visible ? 5 : .1; }, KeyN() { if (MAP.lap) mission.start(); }, KeyM() { $('map').classList.toggle('big'); }, Escape() { pause(); } };
-addEventListener('keydown', e => { if (e.repeat) { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return; } K[e.code] = 1; if (!playing && went && e.code === 'Escape' && !/INPUT|SELECT/.test(e.target.tagName)) { start(); return; } if (playing) { if (act[e.code]) act[e.code](); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); } });
+addEventListener('keydown', e => { if (e.repeat) { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return; } K[e.code] = 1; if (!playing && went && e.code === 'Escape' && !$('ctl').open && !/INPUT|SELECT/.test(e.target.tagName)) { start(); return; } if (playing) { if (act[e.code]) act[e.code](); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); } });
 document.addEventListener('visibilitychange', () => { const c = audio.c; if (!c) return; if (document.hidden) c.suspend(); else if (audio.on) c.resume(); });
 addEventListener('keyup', e => { K[e.code] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; });
 function readInput() { let g = (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0), s = (K.KeyA ? 1 : 0) - (K.KeyD ? 1 : 0), hand = !!K.Space; if (K.ShiftLeft || K.ShiftRight) g *= .5; const gp = navigator.getGamepads?.()[0]; if (gp) { const a = gp.axes[0]; if (Math.abs(a) > .12) s = -a; const f = (gp.buttons[7]?.value || 0) - (gp.buttons[6]?.value || 0); if (Math.abs(f) > .05) g = f; if (gp.buttons[0]?.pressed) hand = true; } if (tch.gas) g = tch.gas; if (tch.steer) s = tch.steer; inp.gas = playing ? g : 0; inp.steer = playing ? s : 0; inp.hand = hand || !playing; inp.reel = !!car.winch; }
@@ -193,6 +193,7 @@ $('c').addEventListener('webglcontextlost', e => { e.preventDefault(); $('load')
 function ghostNote() { const g = ghost?.best; $('gnote').textContent = !ghost?.on ? '' : g ? `Полупрозрачная машина повторит ваш лучший заезд: ${MAP.lap ? lapF(g.t) : fmt(g.t)}, ${VEH[g.veh].n}` : `Призрак появится, когда вы ${MAP.lap ? 'проедете полный круг' : 'доедете до вершины'} на этой трассе`; }
 function ghostBtn() { $('bghost').textContent = ghost?.on ? 'Включён' : 'Выключен'; ghostNote(); } $('bghost').addEventListener('click', () => { ghost?.toggle(); ghostBtn(); });
 $('btime').addEventListener('click', () => act.KeyT()); $('bq').addEventListener('click', () => { store.set('low', !Q.low); location.reload(); }); $('bq').textContent = Q.low ? 'Быстрая' : 'Высокая';
+$('bctl').addEventListener('click', () => $('ctl').showModal()); $('ctlx').addEventListener('click', () => $('ctl').close()); $('ctl').addEventListener('click', e => { if (e.target === $('ctl')) { const r = e.target.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.target.close(); } });
 $('sveh').addEventListener('change', e => { const k = e.target.value; e.target.blur(); if (!car) { marks(); return; } if (k !== veh) { setVehicle(k); mission.restart(); } });
 $('smap').addEventListener('change', e => { const m = +e.target.value; if (MAPS[m] === MAP || coop?.pick(m)) return; store.set('map', m); location.reload(); });
 // ---------- звук
