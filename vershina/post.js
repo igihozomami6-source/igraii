@@ -1,6 +1,6 @@
 // Финальная картинка: сглаживание, затенение в углах, свечение, цвет и резкость.
 import * as THREE from './lib/three.module.js';
-import { WET } from './water.js?v=62';
+import { WET } from './water.js?v=63';
 export class Post {
   constructor(r, Q) { this.r = r; this.Q = Q; this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.q = new THREE.Mesh(g); this.q.frustumCulled = false; this.scene.add(this.q);
     const vs = 'varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', M = (fs, u) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 vU;\n' + fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }), t = () => ({ value: null }), v = () => ({ value: new THREE.Vector2() });

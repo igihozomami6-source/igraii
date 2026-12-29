@@ -1,11 +1,11 @@
 // «Косцюшко», старая дорога на крышу Австралии: перевал Шарлотт, Сноуи-Ривер, снежные эвкалипты, гранитные останцы, хижина Симана, озеро Кутапатамба, перевал Роусон, тур на вершине.
 import * as THREE from './lib/three.module.js';
-import { tex } from './tex.js?v=62';
-import { farStone, LODS } from './stone.js?v=62';
+import { tex } from './tex.js?v=63';
+import { farStone, LODS } from './stone.js?v=63';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { summitFlags } from './flags.js?v=62';
-import { FORD, MAP, HALF, SIZE, groundH, noise, fbm, smooth } from './terrain.js?v=62';
-import { builder } from './elbrus.js?v=62';
+import { summitFlags } from './flags.js?v=63';
+import { FORD, MAP, HALF, SIZE, groundH, noise, fbm, smooth } from './terrain.js?v=63';
+import { builder } from './elbrus.js?v=63';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, V = THREE.Vector3;
 // погода по высоте: ясное утро поздней весны, у перевала лёгкая дымка, на вершине прозрачный воздух
 export const KOS_KEY = ZH => [[0, .00034, '#b6d2ec', '#2a70c4', '#90c0ec', 1.1, 1], [70, .00034, '#b2cfec', '#266abf', '#8abcec', 1.12, 1], [112, .0013, '#bdd2e6', '#4684c8', '#a2c6e8', 1.05, 1.04], [ZH[3] - 6, .0011, '#bcd2e8', '#3f7ec6', '#9cc4ea', 1.06, 1.04], [ZH[3] + 14, .0004, '#aecdf0', '#1c5cb4', '#7cb2ea', 1.14, .98], [230, .0004, '#a8caf0', '#1552ac', '#72aae8', 1.16, .96]];
