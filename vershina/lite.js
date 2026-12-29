@@ -1,6 +1,8 @@
 // Качество картинки: 0 низкое, 1 среднее, 2 максимальное. Низкое сделано для слабых рабочих компьютеров:
 // простой свет без теней, отражений и карт неровностей, картинка рисуется сразу на экран, цвет земли считается один раз.
 import * as THREE from './lib/three.module.js';
+// обычный Math.hypot на каждый вызов заводит в памяти временный массив: сотни тысяч за секунду, и браузер останавливает игру, чтобы их убрать
+Math.hypot = (a = 0, b = 0, c = 0, d = 0) => Math.sqrt(a * a + b * b + c * c + d * d);
 const read = k => { try { return JSON.parse(localStorage.getItem('rasputitsa.' + k)); } catch { return null; } };
 const touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
 // видеокарты нет или ускорение в браузере выключено: рисует процессор

@@ -1,6 +1,6 @@
 // Физика внедорожника: твёрдое тело с 6 степенями свободы, 4 независимых колеса,
 // раздатка и блокировки, скольжение шин, продавливание грунта, вода, лебёдка, столкновения.
-import { HALF, WATER, BRIDGE, heightAt, deformAt, surfaceAt, stamp, inRiver, onBridge, brookAt } from './terrain.js?v=65';
+import { HALF, WATER, BRIDGE, heightAt, deformAt, surfaceAt, stamp, inRiver, onBridge, brookAt } from './terrain.js?v=66';
 const G = 9.81, DT = 1 / 240;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 // Машины: размеры, масса, подвеска, мотор. Колёса: x + влево, z + вперёд, сначала передняя ось

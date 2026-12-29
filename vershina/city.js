@@ -1,7 +1,7 @@
 // Центр Архангельска, 1942 год. Знаковые места стоят в том же порядке, что и на самом деле, расстояния сжаты.
 import * as THREE from './lib/three.module.js';
-import { MAP, BRIDGE, HALF, CELL, N, groundH, noise, hash } from './terrain.js?v=65';
-import { kit, cityMaterials, canvasTex, makeRnd } from './city_kit.js?v=65';
+import { MAP, BRIDGE, HALF, CELL, N, groundH, noise, hash } from './terrain.js?v=66';
+import { kit, cityMaterials, canvasTex, makeRnd } from './city_kit.js?v=66';
 const PI = Math.PI, H = PI / 2;
 // ---------- места, занятые зданиями: [x, z, полуширина по x, полуширина по z]
 const MARKS = [[-64, 126, 17, 28], [-10, 13, 21, 18], [-6, -31, 15, 19], [58, -10, 25, 35], [-90, -10, 15, 38], [-86, -138, 16, 15], [47, -143, 19, 13], [-40, 226, 34, 17], [-56, -190, 9, 20], [82, -187, 13, 11], [52, -187, 13, 10], [-28, -146, 13, 9], [-36, -190, 11, 10], [70, -146, 5, 9], [-100, -98, 5, 27], [-14, 126, 31, 52]];

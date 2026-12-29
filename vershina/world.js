@@ -1,18 +1,18 @@
 // Картинка мира: земля с настоящей колеёй, лес, папоротник, река, мост, дождь.
-import { buildTrees } from './trees.js?v=65';
+import { buildTrees } from './trees.js?v=66';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { img, load } from './tex.js?v=65';
-import { createWater } from './water.js?v=65';
-import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=65';
-import { layout, buildVillage } from './village.js?v=65';
-import { cityLayout, buildCity } from './city.js?v=65';
-import { buildLife, loadHerds } from './life.js?v=65';
-import { zoneAt, ZH } from './kili_land.js?v=65';
-import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=65';
-import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=65';
-import { ringUnder } from './ring.js?v=65';
-import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=65';
+import { img, load } from './tex.js?v=66';
+import { createWater } from './water.js?v=66';
+import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=66';
+import { layout, buildVillage } from './village.js?v=66';
+import { cityLayout, buildCity } from './city.js?v=66';
+import { buildLife, loadHerds } from './life.js?v=66';
+import { zoneAt, ZH } from './kili_land.js?v=66';
+import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=66';
+import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=66';
+import { ringUnder } from './ring.js?v=66';
+import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=66';
 export { camp };
 export const U = { uT: { value: 0 }, uCar: { value: new THREE.Vector3() }, uRain: { value: 1 }, uFogTop: { value: new THREE.Color() }, uFogK: { value: .05 } };
 // --- туман: гуще в низинах
@@ -208,7 +208,7 @@ export async function buildWorld(T, scene, renderer, Q) {
   addUnder(cards(4, 1.25, 1.35, .3), foliage(shrub, { low: 1, far: 62, r: .5 }), { bush: 1.35, ...place(3, 5, 62, (x, z, r) => { const rd = RDat(x, z); return !CITY && rd > 3.6 && !(lay && openAt(x, z) > .3 && (r > .1 || rd < 7 || inYard(x, z, 0))) && r < (rd < 9 ? .55 : .26) && Math.abs(x - riverX(z)) - riverW(z) > 2 ? .7 + r * 1.5 : 0; }), cap: 1300, shadow: 160, tint: ['#e6e6cc', '#c9a25e'] });
   }
   const CS = 8, mt = new THREE.Matrix4(), c1 = new THREE.Color(), c2 = new THREE.Color();
-  const cellOf = (u, i, j) => { const k = i * 10000 + j; let c = u.cache.get(k); if (c) return c; const M = [], C = []; c1.set(u.tint[0]); c2.set(u.tint[1]); for (let q = 0; q < u.per; q++) { const h1 = hash(i * 131 + q * 7 + u.sd, j * 17 + q), h2 = hash(i + q * 31, j * 71 + u.sd * 5 + q * 3), h3 = hash(i * 3 + q * 13, j * 7 + u.sd * 11), x = (i + h1) * CS, z = (j + h2) * CS; if (Math.max(Math.abs(x), Math.abs(z)) > HALF - 4) continue; const s = u.f(x, z, h3); if (!s) continue; const y = groundH(T, x, z); O.position.set(x, y, z); const e = .5; O.rotation.set((groundH(T, x, z + e) - y) * -.9, h1 * 50, (groundH(T, x + e, z) - y) * .9); O.scale.setScalar(s); O.updateMatrix(); M.push(...O.matrix.elements); const oc = T.M[(Math.round((z + HALF) / CELL) * N + Math.round((x + HALF) / CELL)) * 4 + 2] / 255, b = (.7 + .45 * hash(q + i, j * 5)) * (1 - .42 * oc), kk = hash(i * 7 + q, j + 3) ** 2; C.push((c1.r + (c2.r - c1.r) * kk) * b, (c1.g + (c2.g - c1.g) * kk) * b, (c1.b + (c2.b - c1.b) * kk) * b); } c = { M: new Float32Array(M), C: new Float32Array(C), n: C.length / 3 }; if (u.gone?.has(k)) for (const q of u.gone.get(k)) c.M.fill(0, q * 16, q * 16 + 16); u.cache.set(k, c); return c; };
+  const cellOf = (u, i, j) => { const k = i * 10000 + j; let c = u.cache.get(k); if (c) return c; const M = u.sm ??= new Float32Array(u.per * 16), C = u.sc ??= new Float32Array(u.per * 3); let nq = 0; c1.set(u.tint[0]); c2.set(u.tint[1]); for (let q = 0; q < u.per; q++) { const h1 = hash(i * 131 + q * 7 + u.sd, j * 17 + q), h2 = hash(i + q * 31, j * 71 + u.sd * 5 + q * 3), h3 = hash(i * 3 + q * 13, j * 7 + u.sd * 11), x = (i + h1) * CS, z = (j + h2) * CS; if (Math.max(Math.abs(x), Math.abs(z)) > HALF - 4) continue; const s = u.f(x, z, h3); if (!s) continue; const y = groundH(T, x, z); O.position.set(x, y, z); const e = .5; O.rotation.set((groundH(T, x, z + e) - y) * -.9, h1 * 50, (groundH(T, x + e, z) - y) * .9); O.scale.setScalar(s); O.updateMatrix(); M.set(O.matrix.elements, nq * 16); const oc = T.M[(Math.round((z + HALF) / CELL) * N + Math.round((x + HALF) / CELL)) * 4 + 2] / 255, b = (.7 + .45 * hash(q + i, j * 5)) * (1 - .42 * oc), kk = hash(i * 7 + q, j + 3) ** 2; C[nq * 3] = (c1.r + (c2.r - c1.r) * kk) * b; C[nq * 3 + 1] = (c1.g + (c2.g - c1.g) * kk) * b; C[nq * 3 + 2] = (c1.b + (c2.b - c1.b) * kk) * b; nq++; } c = { M: M.slice(0, nq * 16), C: C.slice(0, nq * 3), n: nq }; if (u.gone?.has(k)) for (const q of u.gone.get(k)) c.M.fill(0, q * 16, q * 16 + 16); u.cache.set(k, c); return c; };
   // трава сажается заранее и понемногу: пояс вокруг видимого круга готовится до того, как машина туда приедет
   const ringOf = u => { if (u.ring) return u.ring; const r = Math.ceil(u.far / CS), q = []; for (let a = -r - 2; a <= r + 2; a++) for (let b = -r - 2; b <= r + 2; b++) { const d = Math.hypot(a, b); if (d <= r + 1.95) q.push([d, a, b]); } q.sort((a, b) => a[0] - b[0]); u.near = q.filter(c => c[0] <= r + .5); u.r = r; return u.ring = q; };
   const aim = (u, i, j) => { u.ti = i; u.tj = j; u.at = 0; if (u.cache.size > u.ring.length * 1.7) for (const k of u.cache.keys()) { const a = Math.round(k / 10000), b = k - a * 10000; if (Math.hypot(a - i, b - j) > u.r + 4) u.cache.delete(k); } };

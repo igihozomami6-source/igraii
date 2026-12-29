@@ -1,23 +1,31 @@
 // Поломки: вмятины на кузове, оторванное колесо, которое катится само, и точки ремонта сбоку от дороги.
 import * as THREE from './lib/three.module.js';
-import { groundH, surfaceAt } from './terrain.js?v=65';
+import { groundH, surfaceAt } from './terrain.js?v=66';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), rnd = Math.random;
 
 // ---------- вмятины: сдвигаем вершины кузова у места удара, исходные держим для ремонта
 const bodies = m => m.userParts ??= (() => { const L = [], skip = new Set([...m.wheels, ...(m.springs || []), ...m.axles].filter(Boolean)); const walk = o => { if (skip.has(o) || o.userData.nodent || o.userData.drv === o) return; if (o.isMesh && o.geometry.attributes.position && !o.isInstancedMesh) L.push(o); o.children.forEach(walk); }; for (const c of m.group.children) if (c.isMesh) walk(c); return L; })();
 const n1 = (x, y, z) => { const s = Math.sin(x * 12.9 + y * 78.2 + z * 37.7) * 43758.5; return s - Math.floor(s); };
 const sn = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), f = x - i, g = y - j, h = z - k, L = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t); return L(L(L(n1(i, j, k), n1(i + 1, j, k), f), L(n1(i, j + 1, k), n1(i + 1, j + 1, k), f), g), L(L(n1(i, j, k + 1), n1(i + 1, j, k + 1), f), L(n1(i, j + 1, k + 1), n1(i + 1, j + 1, k + 1), f), g), h); };
-export function dent(m, h, C) {
+// удар в поездке мнёт кузов по частям, по 2-3 мс за кадр; при загрузке и смене машины сразу целиком
+const jobs = []; let job = null; export const denting = () => !!job || jobs.length > 0;
+export const dentLater = (m, h, C) => { jobs.push([m, h, C]); };
+export function mash(ms) { if (!job && !jobs.length) return; const t = performance.now(); do { job ??= dents(...jobs.shift()); if (job.next().done) job = null; } while ((job || jobs.length) && performance.now() - t < ms); }
+export const settle = () => mash(1e9);
+export function dent(m, h, C) { settle(); for (const _ of dents(m, h, C)); }
+// исходные вершины запоминаем заранее, а не в миг удара
+export const keepShape = m => { for (const o of bodies(m)) { const g = o.geometry, A = g.attributes; g.userData.p0 ??= A.position.array.slice(); if (A.normal) g.userData.n0 ??= A.normal.array.slice(); g.boundingBox || g.computeBoundingBox(); } };
+function* dents(m, h, C) {
   const sc = Math.sqrt(C.mass / 1850), R = clamp(.45 + h.sev * 1.1, .4, 1.05) * Math.min(1.35, sc), D = clamp(.08 + h.sev * .62, .06, .42) * Math.min(1.3, sc), [ax, ay, az] = h.at, [dx, dy, dz] = h.dir;
   for (const o of bodies(m)) { const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, p = P.array, n = N?.array; g.boundingBox || g.computeBoundingBox(); const b = g.boundingBox; if (ax + R < b.min.x || ax - R > b.max.x || az + R < b.min.z || az - R > b.max.z) continue;
-    let ch = false; g.userData.p0 ??= p.slice(); if (n) g.userData.n0 ??= n.slice(); const p0 = g.userData.p0;
-    for (let i = 0; i < p.length; i += 3) { const x = p0[i] - ax, y = (p0[i + 1] - ay) * .62, z = p0[i + 2] - az, q = (x * x + y * y + z * z) / (R * R); if (q >= 1) continue; const f = (1 - q) * (1 - q), w = sn(p0[i] * 7, p0[i + 1] * 7, p0[i + 2] * 7), d = D * f * (.45 + 1.1 * w); const mx = p[i] - p0[i] + dx * d, my = p[i + 1] - p0[i + 1] + dy * d - D * f * .16 * w, mz = p[i + 2] - p0[i + 2] + dz * d, l = Math.hypot(mx, my, mz), k = l > .44 * sc ? .44 * sc / l : 1; p[i] = p0[i] + mx * k; p[i + 1] = p0[i + 1] + my * k; p[i + 2] = p0[i + 2] + mz * k; ch = true;
+    let lo = -1, hi = 0; const send = () => { if (lo < 0) return; for (const A of n ? [P, N] : [P]) { A.addUpdateRange(lo, hi - lo); A.needsUpdate = true; } lo = -1; }; g.userData.p0 ??= p.slice(); if (n) g.userData.n0 ??= n.slice(); const p0 = g.userData.p0;
+    for (let i = 0; i < p.length; i += 3) { if (i && i % 9000 === 0) { send(); yield; } const x = p0[i] - ax, y = (p0[i + 1] - ay) * .62, z = p0[i + 2] - az, q = (x * x + y * y + z * z) / (R * R); if (q >= 1) continue; const f = (1 - q) * (1 - q), w = sn(p0[i] * 7, p0[i + 1] * 7, p0[i + 2] * 7), d = D * f * (.45 + 1.1 * w); const mx = p[i] - p0[i] + dx * d, my = p[i + 1] - p0[i + 1] + dy * d - D * f * .16 * w, mz = p[i + 2] - p0[i + 2] + dz * d, l = Math.hypot(mx, my, mz), k = l > .44 * sc ? .44 * sc / l : 1; p[i] = p0[i] + mx * k; p[i + 1] = p0[i + 1] + my * k; p[i + 2] = p0[i + 2] + mz * k; if (lo < 0) lo = i; hi = i + 3;
       if (n) { const e = f * 1.5 * Math.min(1, D * 6), u = n[i] + (sn(p0[i + 1] * 9, p0[i + 2] * 9, 3) - .5) * e, v = n[i + 1] + (sn(p0[i] * 9, p0[i + 2] * 9, 7) - .5) * e, c = n[i + 2] + (sn(p0[i] * 9, p0[i + 1] * 9, 5) - .5) * e, t = 1 / (Math.hypot(u, v, c) || 1); n[i] = u * t; n[i + 1] = v * t; n[i + 2] = c * t; } }
-    if (ch) { P.needsUpdate = true; if (n) N.needsUpdate = true; } }
+    send(); yield; }
   // лебёдка держится за бампер: уходит вместе с ним
   const wn = m.wnc; if (wn?.g && wn.at) { const q = ((wn.at[0] - ax) ** 2 + ((wn.at[1] - ay) * .62) ** 2 + (wn.at[2] - az) ** 2) / (R * R); if (q < 1) { const d = D * (1 - q) ** 2; wn.g.position.x = clamp(wn.g.position.x + dx * d, -.3, .3); wn.g.position.z = clamp(wn.g.position.z + dz * d, -.42 * sc, .1); } }
 }
-export function undent(m) { m.wnc?.g?.position.set(0, 0, 0); for (const o of bodies(m)) { const g = o.geometry; if (!g.userData.p0) continue; g.attributes.position.array.set(g.userData.p0); g.attributes.position.needsUpdate = true; if (g.userData.n0) { g.attributes.normal.array.set(g.userData.n0); g.attributes.normal.needsUpdate = true; } } }
+export function undent(m) { settle(); m.wnc?.g?.position.set(0, 0, 0); for (const o of bodies(m)) { const g = o.geometry; if (!g.userData.p0) continue; g.attributes.position.clearUpdateRanges(); g.attributes.position.array.set(g.userData.p0); g.attributes.position.needsUpdate = true; if (g.userData.n0) { g.attributes.normal.clearUpdateRanges(); g.attributes.normal.array.set(g.userData.n0); g.attributes.normal.needsUpdate = true; } } }
 
 // ---------- оторванное колесо: ступица остаётся, колесо катится под уклон и падает
 const hubM = new THREE.MeshStandardMaterial({ color: '#6d6964', roughness: .5, metalness: .75 }), rustM = new THREE.MeshStandardMaterial({ color: '#4a2c1c', roughness: .9, metalness: .3 });
