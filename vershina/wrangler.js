@@ -1,12 +1,12 @@
 // Jeep Wrangler Unlimited Rubicon (JL): 4,88 × 1,89 × 1,85 м, база 3008, шины 285/70 R17. По фото настоящей машины.
-import { detail } from './detail.js?v=61';
+import { detail } from './detail.js?v=62';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { makeDriver } from './driver.js?v=61';
-import { kit, makeWheel } from './carmodel.js?v=61';
-import { tools } from './vehicles.js?v=61';
-import { Shell, rp, circ, strip } from './shell.js?v=61';
-import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=61';
+import { makeDriver } from './driver.js?v=62';
+import { kit, makeWheel } from './carmodel.js?v=62';
+import { tools } from './vehicles.js?v=62';
+import { Shell, rp, circ, strip } from './shell.js?v=62';
+import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=62';
 const PI = Math.PI, H = PI / 2, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, ga = (x, c, w) => Math.exp(-(((x - c) / w) ** 2)), cl = (x, a, b) => Math.min(b, Math.max(a, x)), P = (s, x, y, z) => [s * x, y, z];
 const text = (K, txt, w, h, col, font, edge, fit) => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w); const q = cv.getContext('2d'); q.font = font; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; if (edge) { q.strokeStyle = edge; q.lineWidth = 11; q.strokeText(txt, 512, cv.height * .54, 1000); } if (fit) { const m = q.measureText(txt).width; q.translate(512, 0); q.scale(980 / m, 1); q.translate(-512, 0); } q.fillStyle = col; q.fillText(txt, 512, cv.height * .54, 1000); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return K.dirty(new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }), .7); };
 
@@ -57,7 +57,6 @@ export function buildWrangler(color = '#5f9c18') {
   { put(clad, S.take('y', rp([[-.02, 1.09, 0], [.2, 1.09, .03], [.245, 1.5, .05], [.17, 1.68, .05], [-.02, 1.69, 0]]), up), { off: .002 }); const vt = S.take('y', rp([[.33, 1.2, .02], [.5, 1.22, .02], [.49, 1.34, .02], [.34, 1.36, .02]]), up); put(gloss, vt, { off: -.004, skirt: .0 }); mir(s => { const y = hy(.415, 1.45); for (let i = 0; i < 5; i++) add(satin, box(.145, .005, .018, .002), s * .415, y + .012, 1.225 + i * .028, -.5); }); }
   mir(s => { // резиновые замки капота
     const x = .672, z = 1.82; add(black, box(.028, .075, .05, .008), s * (x + .014), .352, z, 0, 0, s * .1); add(black, box(.06, .02, .06, .008), s * (x - .012), .393, z, 0, 0, s * -.18); add(satin, cyl(.012, .05, 14), s * (x + .028), .325, z, H); add(black, box(.034, .03, .062, .01), s * (x + .018), .302, z);
-    const rub = text(K, 'RUBICON', .62, .1, '#121315', 'italic 900 158px "Arial Black",Arial,sans-serif', null, true); add(rub, new THREE.PlaneGeometry(.62, .1), s * ((xA + xB) / 2 + .008), .306, 1.42, 0, s * (H - Math.atan((xB - xA) / .56)));
     for (const z of [.96]) add(black, box(.09, .02, .07, .006), s * .5, hy(.5, 1.0) + .012, z); add(black, cyl(.012, .03, 12), s * .24, hy(.24, 1.02) + .01, .98); });
   put(hard, S.take('y', [[-.02, .87], [.66, .84], [.66, .93], [-.02, .945]], (p, n) => p.y < .56 && p.y > .44 && n.y > .1), { off: .003 });
   // ================= крылья: плоские, как у настоящего
@@ -69,7 +68,6 @@ export function buildWrangler(color = '#5f9c18') {
     // ================= петли, ручки, эмблемы
     for (const z of [.7, -.228]) for (const y of [.33, -.06]) { const x = X(z - .05, y, .78); add(paint, box(.022, .062, .085, .008), s * (x + .008), y, z - .04); add(paint, box(.022, .062, .07, .008), s * (x + .006), y, z + .052); add(paint, cyl(.0135, .082, 16), s * (x + .022), y, z); add(steel, cyl(.0075, .094, 12), s * (x + .022), y, z); for (const k of [-.06, -.025]) for (const q of [-.017, .017]) add(dark, cyl(.0055, .006, 6).rotateZ(H), s * (x + .02), y + q, z + k); }
     for (const [z, x] of [[-.1, xD], [-.88, xR]]) { add(dark, box(.012, .05, .1, .012), s * (x + .001), .365, z); line(black, [P(s, x + .004, .372, z + .085), P(s, x + .038, .374, z + .06), P(s, x + .038, .374, z - .06), P(s, x + .004, .372, z - .085)], .0125); add(black, cyl(.016, .03, 16).rotateZ(H), s * (x + .012), .372, z - .115); }
-    add(text(K, 'Jeep', .17, .07, '#17191b', '700 330px Arial,sans-serif', '#aeb3b5'), new THREE.PlaneGeometry(.17, .07), s * (xC + .009), .0, .805, 0, s * H); add(text(K, 'WRANGLER', .17, .03, '#17191b', '800 150px Arial,sans-serif'), new THREE.PlaneGeometry(.17, .03), s * (xC + .009), -.05, .805, 0, s * H);
     add(satin, cyl(.03, .006, 30).rotateZ(H), s * (xC + .004), .27, .8); add(gloss, cyl(.025, .008, 30).rotateZ(H), s * (xC + .004), .27, .8); add(text(K, '4×4', .044, .02, '#d8dcdd', '900 400px Arial,sans-serif'), new THREE.PlaneGeometry(.044, .02), s * (xC + .0095), .27, .8, 0, s * H);
     // петля рамки лобового стекла и зеркало
     add(black, box(.045, .15, .12, .02), s * .775, .435, .845); add(satin, box(.012, .1, .075, .008), s * .8, .44, .845); add(steel, cyl(.009, .01, 6).rotateZ(H), s * .808, .47, .86); add(steel, cyl(.009, .01, 6).rotateZ(H), s * .808, .41, .83);

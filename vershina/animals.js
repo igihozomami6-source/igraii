@@ -1,7 +1,7 @@
 // Животные саванны и гор: тела собраны из колец вдоль хребта, походка считается в шейдере, стада пасутся и уступают дорогу машине.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { noise } from './terrain.js?v=61';
+import { noise } from './terrain.js?v=62';
 const V = THREE.Vector3, TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 // кости: 0 тело, 1 нога (верх), 2 голова с шеей, 3 хвост, 4 ухо, 5 хобот. aL = [кость, y оси, z оси, вес или фаза]
@@ -119,7 +119,7 @@ export const SPEC = {
     legs: [[.36, .62, .7, .2, .3, 0], [.36, .62, -.9, .22, .3, -.02]], tail: [[0, 1.0, -1.42, .05, .03], [0, .8, -1.52, .03, .02]], ear: [.18, 1.3, 1.3, .1, .06], earUp: 1.4, eye: [.17, 1.27, 1.5, .03] })
 };
 // ---------- вылепленные заранее виды (tools/bake.mjs, species.mjs): beasts/<вид>.js
-const B64 = {}; export const loadBeasts = l => Promise.all([...new Set(l)].filter(k => BAKED.has(k) && !B64[k]).map(async k => { try { B64[k] = await import(`./beasts/${k}.js?v=61`); SPEC[k] = lite => unpack(B64[k], lite, k === 'kangaroo' ? HOP : LEG); } catch { BAKED.delete(k); } }));
+const B64 = {}; export const loadBeasts = l => Promise.all([...new Set(l)].filter(k => BAKED.has(k) && !B64[k]).map(async k => { try { B64[k] = await import(`./beasts/${k}.js?v=62`); SPEC[k] = lite => unpack(B64[k], lite, k === 'kangaroo' ? HOP : LEG); } catch { BAKED.delete(k); } }));
 export const BAKED = new Set(['elephant', 'giraffe', 'zebra', 'gnu', 'gazelle', 'buffalo', 'eland', 'lion', 'hippo', 'cow', 'dog', 'horse', 'guanaco', 'mule', 'kangaroo', 'penguin', 'seal', 'moose', 'caribou', 'bear', 'yak', 'tahr']);
 const LEG = [0, 0, .5, .75, .25], HOP = [0, .5, .5, 0, 0]; // кенгуру отталкивается обеими ногами сразу
 export function unpack({ piv, default: s }, lite, LG = LEG) { const b = Uint8Array.from(atob(s), c => c.charCodeAt(0)), D = new DataView(b.buffer); let o = 4; const sc = D.getUint32(0, true) / 1e6; for (let lod = 0; ; lod++) { const n = D.getUint32(o, true), m = D.getUint32(o + 4, true); o += 8; const len = n * 14 + (n * 14 % 2) + m * 2; if (lod < (lite ? 1 : 0)) { o += len; continue; }

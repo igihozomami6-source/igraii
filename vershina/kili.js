@@ -1,17 +1,17 @@
 // «Килиманджаро»: деревья поясов, ворота парка, хижины, указатели, ледники, море облаков, знак на вершине и погода по высоте.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { N, CELL, HALF, SIZE, FORD, MAP, groundH, noise, fbm, smooth, rimAt } from './terrain.js?v=61';
-import { CLOUD, ZH } from './kili_land.js?v=61';
-import { kosPlan, buildKos, kosTrees, gumKinds, KOS_KEY } from './kosciuszko.js?v=61';
-import { vinPlan, buildVin, VIN_KEY } from './vinson.js?v=61';
-import { evePlan, buildEve, eveTrees, EVE_KEY } from './everest.js?v=61';
-import { denPlan, buildDen, denTrees, DEN_KEY } from './denali.js?v=61';
-import { ringPlan, buildRing, ringTrees } from './ring.js?v=61';
-import { createFences } from './fences.js?v=61';
-import { summitFlags } from './flags.js?v=61';
-import { elbPlan, buildElb } from './elbrus.js?v=61';
-import { acoPlan, buildAco, ACO_KEY } from './aconcagua.js?v=61';
+import { N, CELL, HALF, SIZE, FORD, MAP, groundH, noise, fbm, smooth, rimAt } from './terrain.js?v=62';
+import { CLOUD, ZH } from './kili_land.js?v=62';
+import { kosPlan, buildKos, kosTrees, gumKinds, KOS_KEY } from './kosciuszko.js?v=62';
+import { vinPlan, buildVin, VIN_KEY } from './vinson.js?v=62';
+import { evePlan, buildEve, eveTrees, EVE_KEY } from './everest.js?v=62';
+import { denPlan, buildDen, denTrees, DEN_KEY } from './denali.js?v=62';
+import { ringPlan, buildRing, ringTrees } from './ring.js?v=62';
+import { createFences } from './fences.js?v=62';
+import { summitFlags } from './flags.js?v=62';
+import { elbPlan, buildElb } from './elbrus.js?v=62';
+import { acoPlan, buildAco, ACO_KEY } from './aconcagua.js?v=62';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, TAU = Math.PI * 2;
 let plan;
 // место у дороги: доля пути, отступ вбок (плюс - слева), разворот лицом к дороге

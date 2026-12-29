@@ -1,6 +1,6 @@
 // Рельеф, дороги, реки и поверхности. Чистый JS без графики: им пользуются и физика, и рендер.
-import { buildKili, zoneAt, elbRiver } from './kili_land.js?v=61';
-import { ringLoop, coast } from './ring_land.js?v=61';
+import { buildKili, zoneAt, elbRiver } from './kili_land.js?v=62';
+import { ringLoop, coast } from './ring_land.js?v=62';
 export let N = 1025, CELL = 0.6, SIZE = (N - 1) * CELL, HALF = SIZE / 2;
 export const DN = 4096, DW = 614.4, DC = DW / DN;            // карта колеи: 15 см на ячейку
 export const DMAX = 0.62, DZERO = 0.12;            // глубина = v/255*DMAX - DZERO
@@ -101,7 +101,7 @@ export async function buildTerrainFast(few) {
   let B = null, wake = null, up = 0; const nw = Math.min(few ? 2 : 3, (navigator.hardwareConcurrency || 2) - 1), nap = ms => new Promise(r => { wake = r; setTimeout(r, ms); });
   // помощнику даём по два куска вперёд, чтобы он не простаивал, пока главный поток занят своим
   const pull = w => { const l = left.get(w); while (l.length < 2 && q.length) { const c = q.shift(); l.push(c); w.postMessage(c); } }, drop = w => { q.unshift(...(left.get(w) || [])); left.delete(w); w.terminate(); wake?.(); };
-  try { for (let i = 0; i < nw; i++) { const w = new Worker(new URL('./land_work.js?v=61', import.meta.url), { type: 'module' }); left.set(w, []); wk.push(w); w.onerror = () => drop(w); w.onmessage = ({ data: d }) => { if (!left.has(w)) return; if (d === 'up') { up++; return wake?.(); } if (d !== 'ready') { const c = left.get(w).shift(); if (B) B.put(c[0], d); else back.push([c[0], d]); } pull(w); wake?.(); }; w.postMessage(MAPS.indexOf(MAP)); } } catch { }
+  try { for (let i = 0; i < nw; i++) { const w = new Worker(new URL('./land_work.js?v=62', import.meta.url), { type: 'module' }); left.set(w, []); wk.push(w); w.onerror = () => drop(w); w.onmessage = ({ data: d }) => { if (!left.has(w)) return; if (d === 'up') { up++; return wake?.(); } if (d !== 'ready') { const c = left.get(w).shift(); if (B) B.put(c[0], d); else back.push([c[0], d]); } pull(w); wake?.(); }; w.postMessage(MAPS.indexOf(MAP)); } } catch { }
   const t1 = performance.now(); while (up < left.size && performance.now() - t1 < 700) await nap(100); // код помощников приходит через главный поток, не занимаем его раньше времени
   B = buildKili(); for (const [j, d] of back) B.put(j, d); await new Promise(r => setTimeout(r));
   let t0 = 0; for (;;) { const c = q.shift(); if (c) { B.rows(...c); await new Promise(r => setTimeout(r)); continue; } if (![...left.values()].some(l => l.length)) break; t0 ||= performance.now(); await nap(1500); if (performance.now() - t0 > 8000) for (const w of [...left.keys()]) drop(w); }

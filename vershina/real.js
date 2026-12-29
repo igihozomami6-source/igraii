@@ -1,12 +1,12 @@
 // Машины по фотографиям настоящих: «Соболь» 4×4, Porsche 911 Dakar, «Урал NEXT».
-import { detail } from './detail.js?v=61';
+import { detail } from './detail.js?v=62';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { makeDriver } from './driver.js?v=61';
-import { kit, makeWheel } from './carmodel.js?v=61';
-import { tools } from './vehicles.js?v=61';
-import { sheet, screen } from './parts.js?v=61';
-import { Shell, rp, circ, ring, strip } from './shell.js?v=61';
+import { makeDriver } from './driver.js?v=62';
+import { kit, makeWheel } from './carmodel.js?v=62';
+import { tools } from './vehicles.js?v=62';
+import { sheet, screen } from './parts.js?v=62';
+import { Shell, rp, circ, ring, strip } from './shell.js?v=62';
 const PI = Math.PI, H = PI / 2, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, ga = (x, c, w) => Math.exp(-(((x - c) / w) ** 2)), cl = (x, a, b) => Math.min(b, Math.max(a, x));
 const P = (s, x, y, z) => [s * x, y, z];
 // общая ходовая: ось трубой, рессоры или рычаги, амортизаторы, карданы
@@ -46,9 +46,8 @@ export function buildSobol(color = '#555b45') {
   for (let i = 0; i < 11; i++) { const y = .175 - i * .042, w = .425 - (.19 - y) * .3; if (y < .02 && y > -.115) continue; mir(s => tube(black, [0, y, zf(0, y) + .012], [s * w, y, zf(w, y) + .012], .0095)); }
   mir(s => { tube(grey, [s * .435, .19, zf(.42, .18) + .02], [s * .3, -.27, zf(.28, -.25) + .02], .016); for (const x of [.14, .28]) tube(black, [s * x, .18, zf(x, .16) - .01], [s * x * .85, -.25, zf(x * .8, -.24) - .01], .006); });
   add(grey, box(.62, .045, .05, .015), 0, .012, zf(0, 0) + .012); add(grey, box(.6, .04, .05, .014), 0, -.118, zf(0, -.1) + .012); add(black, box(.5, .125, .014, .005), 0, -.052, zf(0, -.05) + .036); add(label(K, 'ГРЯЗЬ 44', .46, .1, '#e6e8e8', '700 84px Arial,sans-serif'), new THREE.PlaneGeometry(.46, .1), 0, -.052, zf(0, -.05) + .0445);
-  { // щит с оленем
-    const z = zf(0, .12) + .016, sh = k => { const q = new THREE.Shape(); q.moveTo(-.04 * k, .055 * k); q.lineTo(-.022 * k, .055 * k); q.lineTo(-.014 * k, .068 * k); q.lineTo(.014 * k, .068 * k); q.lineTo(.022 * k, .055 * k); q.lineTo(.04 * k, .055 * k); q.lineTo(.038 * k, -.025 * k); q.quadraticCurveTo(.03 * k, -.052 * k, 0, -.068 * k); q.quadraticCurveTo(-.03 * k, -.052 * k, -.038 * k, -.025 * k); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: .012, bevelEnabled: true, bevelSize: .002, bevelThickness: .003, bevelSegments: 2 }); };
-    add(chrome, sh(1.1), 0, .112, z); add(black, sh(.9), 0, .112, z + .004); const L2 = (p, w = .003) => mir(s => line(chrome, p.map(([x, y]) => [s * x, .112 + y, z + .021]), w)); L2([[.0, -.045], [.012, -.03], [.013, -.005], [.004, .008]], .0045); L2([[.006, .008], [.014, .022], [.026, .028], [.028, .042]]); L2([[.012, .02], [.01, .044]]); L2([[.02, .026], [.019, .046]]); }
+  { // гладкая овальная накладка без знака
+    const z = zf(0, .12) + .018, ov = (k, h) => cyl(.05 * k, h, 40).rotateX(H).scale(1.3, .82, 1); add(chrome, ov(1.08, .012), 0, .112, z); add(black, ov(.94, .012), 0, .112, z + .003); }
   // фары: общий корпус, два отражателя, поворотник сверху
   put(steel, lamp, { off: -.085 });  put(lens, lamp, { off: .003 }); { const e = rp(q0); put(dark, lamp.take(LD, strip([...e, e[0]], .014)), { off: .001, skirt: .075 }); }
   mir(s => { for (const [x, y, r] of [[.61, .085, .058], [.755, .085, .062]]) { const q = lamp.at('z', x, y) || { p: new THREE.Vector3(x, y, 2.2) }, z = q.p.z - .018, k = r / .113; add(chrome, new THREE.TorusGeometry(r, .006, 8, 32), s * x, y, z, 0, s * .22); add(refl, new THREE.LatheGeometry([[.012, 0], [.05, .012], [.085, .035], [.113, .075]].map(v => new THREE.Vector2(...v)), 28).rotateX(H).scale(k, k, k), s * x, y, z - .014, 0, s * .22); add(lampW, new THREE.SphereGeometry(r * .36, 14, 10), s * x, y, z + .004); }
@@ -104,7 +103,7 @@ export function buildSobol(color = '#555b45') {
   mir(s => {
     // ручки, рельс сдвижной двери, лючок, повторители, надпись
     const X = (z, y) => (S.at('x', z, y) || { p: { x: .96 } }).p.x; add(black, box(.026, .16, .036, .012), s * (X(.41, .52) + .006), .54, .412);
-    { const q = S.at('x', 1.33, .345), ry = Math.atan2(q.n.z, q.n.x); add(chrome, box(.012, .05, .09, .005), s * (q.p.x + .004), .345, 1.33, 0, -s * ry); add(revL, box(.012, .03, .05, .005), s * (q.p.x + .01), .345, 1.332, 0, -s * ry); } add(label(K, 'Соболь', .27, .075, '#e4e7e6', 'italic 600 112px "Segoe Script","Brush Script MT",Georgia,serif'), new THREE.PlaneGeometry(.27, .075), s * (X(.72, .48) + .012), .475, .7, 0, s * H); add(chrome, cyl(.013, .008, 16).rotateZ(H), s * (X(.53, .47) + .003), .475, .525); { const q = S.at('x', 1.27, .24), ry = s * Math.atan2(q.n.x, q.n.z), b4 = K.dirty(new THREE.MeshStandardMaterial({ map: badge4(), roughness: .4 }), .5); add(b4, new THREE.PlaneGeometry(.15, .058), s * (q.p.x + .008), .24, 1.27, 0, ry); }
+    { const q = S.at('x', 1.33, .345), ry = Math.atan2(q.n.z, q.n.x); add(chrome, box(.012, .05, .09, .005), s * (q.p.x + .004), .345, 1.33, 0, -s * ry); add(revL, box(.012, .03, .05, .005), s * (q.p.x + .01), .345, 1.332, 0, -s * ry); }  add(chrome, cyl(.013, .008, 16).rotateZ(H), s * (X(.53, .47) + .003), .475, .525); { const q = S.at('x', 1.27, .24), ry = s * Math.atan2(q.n.x, q.n.z), b4 = K.dirty(new THREE.MeshStandardMaterial({ map: badge4(), roughness: .4 }), .5); add(b4, new THREE.PlaneGeometry(.15, .058), s * (q.p.x + .008), .24, 1.27, 0, ry); }
     // зеркала
     const zx = X(1.2, .66); line(black, [P(s, zx - .02, .66, 1.24), P(s, 1.1, .7, 1.3)], .026); add(black, box(.2, .1, .1, .035), s * 1.05, .69, 1.3); add(black, box(.2, .4, .15, .06), s * 1.17, .88, 1.32, 0, s * .12); add(steel, box(.155, .33, .01, .004), s * 1.165, .88, 1.243, 0, s * .12);
     for (const z of [AF]) { add(dark, new THREE.CylinderGeometry(.5, .5, .36, 28, 1, true, H, PI).rotateX(H), s * .76, AY, z, 0, H); add(rubber, box(.27, .26, .014, .004), s * .84, -.49, z - .53, .08); }
@@ -162,10 +161,10 @@ export function buildPorsche(color = '#9fb0b2') {
     add(gloss9, orient(new THREE.LatheGeometry([[.012, 0], [.036, .006], [.056, .02], [.068, .044], [.074, .05]].map(v => new THREE.Vector2(...v)), 40).rotateX(H)), ...at(0, -.004, .062)); add(chrome, orient(new THREE.TorusGeometry(.07, .0042, 10, 44)), ...at(0, -.004, .016)); add(refl, orient(new THREE.SphereGeometry(.044, 28, 16)), ...at(0, -.004, .05)); add(lampW, orient(new THREE.SphereGeometry(.024, 16, 10)), ...at(0, -.004, .024)); add(lens, orient(new THREE.SphereGeometry(.05, 28, 16)), ...at(0, -.004, .046));
     for (const [a, b] of [[.05, .066], [-.05, .066], [.05, -.078], [-.05, -.078]]) { add(gloss9, orient(box(.05, .036, .03, .008)), ...at(a, b, .046)); add(lampW, orient(box(.038, .013, .01, .004)), ...at(a, b + Math.sign(b) * .004, .028)); }
     for (let i = 0; i < 5; i++) add(gloss9, orient(box(.15 - Math.abs(i - 2) * .012, .003, .012, .001)), ...at(0, .108 + i * .008, .06)); });
-  // капот: шов, выштамповка, два выхода воздуха, герб
+  // капот: шов, выштамповка, два выхода воздуха, гладкая накладка
   const gap = (ax, l, w = .008, when = sd) => put(dark, S.take(ax, strip(l, w), when), { off: -.002 });
   gap('y', [[-.01, 2.075], [.26, 2.055], [.4, 1.985], [.475, 1.86], [.52, 1.6], [.585, 1.25], [.64, .96], [.6, .9]], .008, (p, n) => n.y > .25 && p.y < .4);
-  put(dark, S.take('y', rp([[.115, 1.885], [.345, 1.845], [.355, 1.878], [.125, 1.922]], .015), up), { off: -.014, skirt: .0 }); mir(s => { const q = S.at('y', .1, 1.9), y = q?.p.y ?? .1; for (let i = 0; i < 4; i++) { const x = .15 + i * .056; add(clad, box(.006, .012, .034, .001), s * x, (S.at('y', x, 1.95)?.p.y ?? y) + .006, 1.915 - i * .009, .25); } }); { const q = S.at('y', .02, 1.985); add(K.dirty(new THREE.MeshStandardMaterial({ color: '#c8a24a', roughness: .35, metalness: .7 })), new THREE.CylinderGeometry(.027, .027, .008, 5).scale(.85, 1, 1.1), 0, q.p.y + .003, 1.985, .4); add(tow, box(.026, .004, .026, .001), 0, q.p.y + .008, 1.985, .4); }
+  put(dark, S.take('y', rp([[.115, 1.885], [.345, 1.845], [.355, 1.878], [.125, 1.922]], .015), up), { off: -.014, skirt: .0 }); mir(s => { const q = S.at('y', .1, 1.9), y = q?.p.y ?? .1; for (let i = 0; i < 4; i++) { const x = .15 + i * .056; add(clad, box(.006, .012, .034, .001), s * x, (S.at('y', x, 1.95)?.p.y ?? y) + .006, 1.915 - i * .009, .25); } }); { const q = S.at('y', .02, 1.985); add(K.dirty(new THREE.MeshStandardMaterial({ color: '#8d9296', roughness: .35, metalness: .7 })), new THREE.CylinderGeometry(.025, .025, .006, 32), 0, q.p.y + .003, 1.985, .4); }
   // передний бампер: чёрный пояс, боковые воздухозаборники за сеткой, стальная защита
   // чёрное только посередине, по углам кузов в цвет, снизу чёрная губа во всю ширину со стальной вставкой
   const lip = S.take('z', [[-.02, -.7], [1.1, -.7], [1.1, -.285], [.6, -.3], [-.02, -.312]], (p, n) => p.z > 1.62), mouth = S.take('z', rp([[-.02, -.05, 0], [.375, -.05, .02], [.42, -.03, .02], [.735, -.055, .035], [.715, -.2, .03], [.655, -.302, .02], [.6, -.302, 0], [-.02, -.313, 0]]), front); const duct = mouth.take('z', rp([[.405, -.066], [.69, -.088], [.665, -.205], [.62, -.268], [.4, -.262]], .025)), low = mouth.take('z', rp([[-.02, -.115, 0], [.3, -.115, .02], [.285, -.262, .03], [-.02, -.268, 0]]));
@@ -177,7 +176,7 @@ export function buildPorsche(color = '#9fb0b2') {
     { const z = mz(.35, -.12); add(tow, box(.05, .105, .045, .014), s * .345, -.115, z + .028); add(dark, box(.018, .055, .05, .006), s * .345, -.115, z + .0285); add(clad, box(.075, .13, .02, .012), s * .345, -.115, z + .008); }
     // стальная защита губы: полоса с отогнутой кромкой
     const q = [.0, .15, .3, .42, .5].map((x, i) => { return [x, -.348 + i * .001, mz(Math.max(x, .01), -.3) - .012]; }); for (let i = 0; i < 4; i++) t.prism(inox, [P(s, ...q[i]), P(s, ...q[i + 1]), P(s, q[i + 1][0], q[i + 1][1] + .046 - (i + 1) * .006, q[i + 1][2] + .034), P(s, q[i][0], q[i][1] + .046 - i * .006, q[i][2] + .034)], .012); for (const x of [.08, .2, .32]) add(dark, box(.05, .009, .01, .003), s * x, -.326, mz(x, -.3) + .013); });
-  add(dark, box(1.28, .3, .06), 0, -.18, 1.86); mir(s => add(dark, box(.34, .28, .04), s * .6, -.17, 1.84, 0, s * .42)); t.plate('ГРЯЗЬ 911', 0, -.085, mz(.02, -.08) + .026, .42, false);
+  add(dark, box(1.28, .3, .06), 0, -.18, 1.86); mir(s => add(dark, box(.34, .28, .04), s * .6, -.17, 1.84, 0, s * .42)); t.plate('ГРЯЗЬ 92', 0, -.085, mz(.02, -.08) + .026, .42, false);
   // пороги, арки
   put(clad, S.take('x', [[AR + RB, -.6], [AF - RA, -.6], [AF - RA, -.285], [AR + RB, -.31]], sd), { off: .02, skirt: .05 }); for (const [z, r] of [[AF, RA], [AR, RB]]) put(clad, S.take('x', ring(z, AY, r - .01, r + .062, -.0, PI, 34), (p, n) => n.x > .1), { off: .02, skirt: .06 });
   mir(s => { add(inox, box(.05, .034, 1.42, .012), s * .888, -.352, -.03, 0, 0, s * -.35); for (let i = 0; i < 9; i++) add(dark, box(.03, .006, .07, .003), s * .896, -.334, -.6 + i * .143, 0, 0, s * -.35); });
@@ -189,7 +188,7 @@ export function buildPorsche(color = '#9fb0b2') {
   // корма: сплошная световая полоса, чёрный бампер, трубы, стальной диффузор
   const bar = S.take('z', rp([[-.02, .14, 0], [.5, .138, .03], [.9, .165, .03], [.9, .085, .02], [.62, .06, .03], [.46, .092, .03], [-.02, .094, 0]]), (p, n) => p.z < -1.5), barR = bar.take('z', rp([[-.02, .1235, 0], [.5, .1225], [.84, .138, .006], [.84, .124, .006], [.5, .1105], [-.02, .1115, 0]], .004)); put(carb, bar, { off: .003 }); put(lampR, barR, { off: .012, skirt: .012 });
   const rb = S.take('x', [[-2.6, -.6], [-1.7, -.6], [-1.7, -.09], [-2.02, -.04], [-2.6, -.03]]); const rr = rb.take('z', rp([[.5, -.185], [.87, -.17], [.86, -.215], [.52, -.225]], .01)); put(clad, rb, { off: .014, skirt: .05 }); put(lampR, rr, { off: .016 });
-  t.plate('ГРЯЗЬ 911', 0, -.09, -2.352, .42); const bz = (x, y) => (rb.at('z', x, y, (p, n) => n.z < 0) || { p: { z: -2.25 } }).p.z; add(label(K, '911 Dakar', .5, .08, '#0c0d0e', 'italic 700 74px Arial,sans-serif'), new THREE.PlaneGeometry(.4, .064), 0, .03, -2.322, 0, PI);
+  t.plate('ГРЯЗЬ 92', 0, -.09, -2.352, .42); const bz = (x, y) => (rb.at('z', x, y, (p, n) => n.z < 0) || { p: { z: -2.25 } }).p.z; 
   mir(s => { add(tow, box(.045, .1, .05, .012), s * .33, -.09, -2.335); add(chrome, new THREE.TorusGeometry(.055, .009, 10, 30).scale(1.15, .85, 1), s * .52, -.29, -2.27); add(steel, new THREE.CylinderGeometry(.058, .052, .16, 28, 1, true).rotateX(H).scale(1.15, .85, 1), s * .52, -.29, -2.2); add(dark, new THREE.CircleGeometry(.054, 24).rotateY(PI).scale(1.15, .85, 1), s * .52, -.29, -2.24); t.prism(inox, [P(s, 0, -.24, -2.325), P(s, .43, -.24, -2.31), P(s, .43, -.37, -2.2), P(s, 0, -.37, -2.21)], .015); for (const x of [.09, .25]) t.prism(dark, [P(s, x, -.255, -2.326), P(s, x + .06, -.255, -2.325), P(s, x + .06, -.35, -2.24), P(s, x, -.35, -2.24)], .004); add(revL, box(.07, .02, .01, .003), s * .7, -.15, -2.17, 0, s * .35); });
   // днище, крыша: чёрные продольные рейки и багажник с фарами
   add(dark, box(1.3, .16, 3.5), 0, -.3, -.05); add(dark, box(1.3, .3, .5), 0, -.05, 1.3); add(dark, box(1.36, .02, 1.9, .005), 0, -.22, -.2); add(dark, box(1.3, .3, .7), 0, .05, -1.5);
@@ -234,10 +233,10 @@ export function buildUral(color = '#4b5638') {
   gap('x', [[.27, 1.74], [.27, -.06], [.36, -.14], [1.3, -.14], [1.5, .05], [1.6, .5], [1.62, .98]]); gap('x', [[1.98, 1.18], [1.93, .75], [1.9, .3]]); gap('x', [[2.0, .98], [3.0, .9]], .014, (p, n) => n.x > .3);
   // боковые жабры капота
   { const v = S.take('x', rp([[2.12, .76], [2.78, .74], [2.74, .9], [2.12, .93]], .03), (p, n) => n.x > .3); put(dark, v, { off: -.015 }); for (let i = 0; i < 9; i++) { const z = 2.17 + i * .07, q = S.at('x', z, .72); if (q) mir(s => tube(grey, [s * (q.p.x + .004), .765, z], [s * (q.p.x - .004), .905, z - .02], .009)); } }
-  // чёрная решётка: крупные вертикальные ячейки и надпись
+  // чёрная решётка: крупные вертикальные ячейки
   const mask = S.take('z', rp([[-.02, .985, 0], [.6, .955, .05], [.585, .36, .05], [-.02, .345, 0]]), front); put(grey, mask, { off: .03, skirt: .06 }); const zf = (x, y) => (mask.at('z', x, y) || { p: { z: 3.15 } }).p.z + .03;
-  mir(s => { for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = .05 + i * .092, y = .425 + r * .112; if (r === 3 && i < 5) continue; const z = zf(x, y); add(dark, box(.074, .088, .012, .004), s * x, y, z + .001, 0, s * .1 * i / 3); add(black, box(.074, .012, .02, .004), s * x, y - .012, z + .004, -.4, s * .1 * i / 3); } });
-  add(label(K, 'URAL', .56, .11, '#e3e6e6', '800 96px Arial,sans-serif'), new THREE.PlaneGeometry(.62, .122), 0, .762, zf(0, .76) + .012);
+  mir(s => { for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = .05 + i * .092, y = .425 + r * .112; const z = zf(x, y); add(dark, box(.074, .088, .012, .004), s * x, y, z + .001, 0, s * .1 * i / 3); add(black, box(.074, .012, .02, .004), s * x, y - .012, z + .004, -.4, s * .1 * i / 3); } });
+  
   // крылья: крашеный верх, тёмный пластиковый низ с блок-фарой
   const arch = (r, a0, a1) => { const o = []; for (let i = 0; i <= 16; i++) { const a = a0 + (a1 - a0) * i / 16; o.push([AX[0] + Math.cos(a) * r, AY + Math.sin(a) * r]); } return o; };
   const ext = (P2, w, bev) => side(q => { P2.forEach((a, i) => i ? q.lineTo(...a) : q.moveTo(...a)); q.closePath(); }, w, bev);
@@ -249,7 +248,7 @@ export function buildUral(color = '#4b5638') {
     add(grey, box(.42, .05, .8, .02), s * .97, -.32, .88); add(black, box(.4, .05, .62, .015), s * 1.0, -.68, .85); for (const z of [.58, 1.12]) tube(black, [s * 1.0, -.68, z], [s * 1.0, -.32, z], .02); for (let i = 0; i < 7; i++) add(steel, box(.34, .01, .02, .003), s * 1.0, -.65, .6 + i * .085);
     // зеркала на трубчатых кронштейнах, поручень
     line(black, [P(s, 1.03, 1.02, 1.56), P(s, 1.26, 1.06, 1.68), P(s, 1.27, 1.62, 1.6), P(s, .98, 1.6, 1.2)], .014); add(black, box(.22, .4, .1, .04), s * 1.3, 1.36, 1.64, 0, s * .12); add(steel, box(.18, .33, .01, .004), s * 1.3, 1.36, 1.586, 0, s * .12); add(black, box(.2, .17, .09, .035), s * 1.3, 1.05, 1.66, 0, s * .12); add(steel, box(.16, .13, .01, .004), s * 1.3, 1.05, 1.611, 0, s * .12); add(black, box(.035, .035, .17, .012), s * 1.045, .84, .42); tube(black, [s * 1.0, .35, .16], [s * .98, 1.5, .14], .014);
-    add(label(K, 'URAL NEXT', .5, .09, '#e3e6e6', 'italic 700 76px Arial,sans-serif'), new THREE.PlaneGeometry(.46, .083), s * ((S.at('x', 2.45, .66)?.p.x ?? .85) + .0), .62, 2.42, 0, s * H); add(label(K, '6×6', .26, .12, '#e3e6e6', 'italic 800 190px Arial,sans-serif'), new THREE.PlaneGeometry(.26, .12), s * ((S.at('x', .95, .5)?.p.x ?? 1.03) + .006), .5, .95, 0, s * H);
+     add(label(K, '6×6', .26, .12, '#e3e6e6', 'italic 800 190px Arial,sans-serif'), new THREE.PlaneGeometry(.26, .12), s * ((S.at('x', .95, .5)?.p.x ?? 1.03) + .006), .5, .95, 0, s * H);
   });
   add(steel, cyl(.3, 1.05, 30).rotateX(H), .82, -.3, -.12); for (const z of [-.45, .2]) add(black, new THREE.TorusGeometry(.305, .014, 8, 34), .82, -.3, z); add(black, cyl(.055, .05, 18), .95, .01, .1); add(black, box(.46, .5, .8, .04), -.85, -.3, -.1); for (let i = 0; i < 5; i++) add(steel, box(.01, .4, .012, .002), -1.085, -.3, -.4 + i * .15);
   // силовой бампер с тремя фарами с каждой стороны, буксирные петли, лебёдка
@@ -271,7 +270,7 @@ export function buildUral(color = '#4b5638') {
     for (const x of [-.45, .45]) { add(tent, box(.05, 1.35, .015, .005), x, 1.28, z1 - .0); add(strap, box(.03, .06, .02, .004), x, .98, z1 - .015); } for (const s of [1, -1]) add(plastic, box(.01, .28, .5, .004), s * 1.183, 1.42, zm + .9); for (const s of [1, -1]) add(plastic, box(.01, .28, .5, .004), s * 1.183, 1.42, zm - .9); }
   // корма
   mir(s => { for (const z of AX.slice(1)) { const ar = (r, a, b) => Array.from({ length: 13 }, (_, i) => { const q = a + (b - a) * i / 12; return [z + Math.cos(q) * r, AY + .06 + Math.sin(q) * r]; }); add(grey, ext([...ar(.8, PI * .24, PI * .76), ...ar(.765, PI * .76, PI * .24)], .5, .01), s * .98, 0, 0); } add(rubber, box(.44, .55, .02, .005), s * .97, -.45, -3.5, .1); add(rubber, box(.44, .4, .02, .005), s * .97, -.35, -.33, -.05); add(black, box(.44, .17, .07, .015), s * .9, .16, -4.13); add(lampR, box(.15, .12, .03, .01), s * 1.02, .16, -4.17); add(lampO, box(.12, .12, .03, .01), s * .87, .16, -4.17); add(revL, box(.09, .12, .03, .01), s * .755, .16, -4.17); add(steel, box(.02, .07, .12, .006), s * 1.12, fl + .5, z1 - .03); });
-  add(black, box(2.2, .16, .12, .03), 0, -.18, -3.98); t.plate('ГРЯЗЬ 76', -.35, .16, -4.13, .46); add(steel, cyl(.05, .2, 16), 0, -.2, -4.08, H); add(strap, new THREE.TorusGeometry(.06, .018, 10, 20, 5), 0, -.2, -4.2, 0, H); add(label(K, 'ДО ВЕРШИНЫ', 1.0, .16, '#d9dbd2', '700 84px Oswald,Impact,sans-serif'), new THREE.PlaneGeometry(1.0, .16), .3, fl + .29, z1 - .05, 0, PI);
+  add(black, box(2.2, .16, .12, .03), 0, -.18, -3.98); t.plate('ГРЯЗЬ 76', -.35, .16, -4.13, .46); add(steel, cyl(.05, .2, 16), 0, -.2, -4.08, H); add(strap, new THREE.TorusGeometry(.06, .018, 10, 20, 5), 0, -.2, -4.2, 0, H); add(label(K, 'ДО ВЕРШИНЫ', 1.0, .16, '#d9dbd2', '700 70px Oswald,Impact,sans-serif'), new THREE.PlaneGeometry(1.0, .16), .3, fl + .29, z1 - .05, 0, PI);
   put(paint, S); detail('truck', K, S); t.finish(g);
   const mk = makeWheel(K, { sc: .628 / .43, wd: .98, txt: '425/85 R21  M/T', rimC: '#1c1e20', hub: true });
   const wh = t.wheels(g, mk, 6), axles = [0, 1, 2].map(() => { const a = new THREE.Mesh(mergeGeometries([cyl(.08, 1.7, 16).rotateZ(H), new THREE.SphereGeometry(.23, 22, 14).scale(1, 1, .9), cyl(.13, .18, 18).rotateX(H).translate(0, 0, .19)].map(q => q.toNonIndexed())), black); a.castShadow = true; g.add(a); return a; });

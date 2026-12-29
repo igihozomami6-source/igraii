@@ -1,12 +1,12 @@
 // Suzuki Jimny (JB74), три двери: 3645 с запаской × 1645 × 1720 мм, база 2250, шины 195/80 R15. По фотографиям настоящей машины.
-import { detail } from './detail.js?v=61';
+import { detail } from './detail.js?v=62';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { makeDriver } from './driver.js?v=61';
-import { kit, makeWheel } from './carmodel.js?v=61';
-import { tools } from './vehicles.js?v=61';
-import { Shell, rp, circ, strip } from './shell.js?v=61';
-import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=61';
+import { makeDriver } from './driver.js?v=62';
+import { kit, makeWheel } from './carmodel.js?v=62';
+import { tools } from './vehicles.js?v=62';
+import { Shell, rp, circ, strip } from './shell.js?v=62';
+import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=62';
 const PI = Math.PI, H = PI / 2, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, cl = (x, a, b) => Math.min(b, Math.max(a, x)), P = (s, x, y, z) => [s * x, y, z];
 const text = (K, txt, w, h, col, font, edge) => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w); const q = cv.getContext('2d'); q.font = font; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; const m = q.measureText(txt).width; q.translate(512, cv.height * .54); q.scale(960 / m, 1); if (edge) { q.strokeStyle = edge; q.lineWidth = 16; q.strokeText(txt, 0, 0); } q.fillStyle = col; q.fillText(txt, 0, 0); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return K.dirty(new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: .3, metalness: .25, polygonOffset: true, polygonOffsetFactor: -2 }), .7); };
 // знак «S»: две половины симметричны относительно центра
