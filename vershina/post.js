@@ -1,6 +1,7 @@
 // Финальная картинка: сглаживание, затенение в углах, свечение, цвет и резкость.
 import * as THREE from './lib/three.module.js';
-import { WET } from './water.js?v=63';
+import { WET } from './water.js?v=64';
+import { Q as QL } from './lite.js?v=64';
 export class Post {
   constructor(r, Q) { this.r = r; this.Q = Q; this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.q = new THREE.Mesh(g); this.q.frustumCulled = false; this.scene.add(this.q);
     const vs = 'varying vec2 vU;void main(){vU=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', M = (fs, u) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 vU;\n' + fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false }), t = () => ({ value: null }), v = () => ({ value: new THREE.Vector2() });
@@ -24,10 +25,10 @@ export class Post {
     this.rfM = M(`uniform sampler2D tA,tZ;uniform vec2 uNF;void main(){vec3 c=texture2D(tA,vU).rgb;c=vec3(c.r>=0.&&c.r<6e4?c.r:0.,c.g>=0.&&c.g<6e4?c.g:0.,c.b>=0.&&c.b<6e4?c.b:0.);float z=texture2D(tZ,vU).r;gl_FragColor=vec4(min(c,vec3(12.)),z>=1.?6e4:min(6e4,uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x))));}`, { tA: t(), tZ: t(), uNF: v() });
     this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
   }
-  size(w, h) { const o = { type: THREE.HalfFloatType, depthBuffer: false }, R = (a, b, c = {}) => new THREE.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), { ...o, ...c }); if (this.main) { this.main.depthTexture.dispose(); for (const t of [this.main, this.a1, this.a2, ...this.bl, ...this.bu, this.rf]) t.dispose(); }
+  size(w, h) { this.w = w; this.h = h; if (QL.lite) return; const o = { type: THREE.HalfFloatType, depthBuffer: false }, R = (a, b, c = {}) => new THREE.WebGLRenderTarget(Math.max(1, a | 0), Math.max(1, b | 0), { ...o, ...c }); if (this.main) { this.main.depthTexture.dispose(); for (const t of [this.main, this.a1, this.a2, ...this.bl, ...this.bu, this.rf]) t.dispose(); }
     this.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.Q.low ? 2 : 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); this.a1 = R(w / 2, h / 2); this.rf = R(w / 2, h / 2); WET.rf.value = this.rf.texture; WET.on.value = 0; this.a2 = R(w / 2, h / 2); this.bl = [2, 4, 8, 16, 32].map(k => R(w / k, h / k)); this.bu = [2, 4, 8, 16].map(k => R(w / k, h / k)); this.w = w; this.h = h; }
   pass(m, t) { this.q.material = m; this.r.setRenderTarget(t); this.r.render(this.scene, this.cam); }
-  render(scene, cam, t) { const r = this.r; WET.seen = false; r.setRenderTarget(this.main); r.render(scene, cam); const w = this.w, h = this.h, sa = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
+  render(scene, cam, t) { const r = this.r; if (QL.lite) { r.toneMappingExposure = this.fin.uniforms.uE.value; r.setRenderTarget(null); r.render(scene, cam); return; } WET.seen = false; r.setRenderTarget(this.main); r.render(scene, cam); const w = this.w, h = this.h, sa = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     if (!this.Q.low) { const u = this.ao.uniforms; u.tZ.value = this.main.depthTexture; u.uIP.value.copy(cam.projectionMatrixInverse); u.uS.value.set(1 / w, 1 / h); u.uPr.value = cam.projectionMatrix.elements[5]; this.pass(this.ao, this.a1); this.aob.uniforms.tA.value = this.a1.texture; this.aob.uniforms.uS.value.set(2 / w, 2 / h); this.pass(this.aob, this.a2); }
     WET.on.value = 0; if (WET.seen) { const u = this.rfM.uniforms; u.tA.value = this.main.texture; u.tZ.value = this.main.depthTexture; u.uNF.value.set(cam.near, cam.far); this.pass(this.rfM, this.rf); WET.pv.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); WET.on.value = 1; }
     let s = this.main.texture, sw = w, sh = h; this.bl.forEach((b, i) => { const u = this.dn.uniforms; u.tA.value = s; u.uS.value.set(.5 / sw, .5 / sh); u.uTh.value = i ? 0 : 1.1; this.pass(this.dn, b); s = b.texture; sw = b.width; sh = b.height; });

@@ -1,7 +1,8 @@
 // Камень: гранёные валуны, материал скалы в трёх проекциях и скальная фактура дальних хребтов.
 import * as THREE from './lib/three.module.js';
-import { fbm, hash } from './terrain.js?v=63';
-import { ZH } from './kili_land.js?v=63';
+import { fbm, hash } from './terrain.js?v=64';
+import { ZH } from './kili_land.js?v=64';
+import { Q as QL } from './lite.js?v=64';
 // глыба из сколотых плоскостей: рёбра чуть скруглены, нормали считаются от самой формы, поэтому грани чёткие и на грубой сетке
 const shape = q => { const pl = [], sy = .82 + hash(q, 41) * .3, sz = .8 + hash(q, 42) * .3; for (let k = 0; k < 13; k++) { const y = 1 - (k + .5) / 13 * 2, a = k * 2.39996 + hash(q * 7, k) * 1.5, c = Math.sqrt(1 - y * y), m = .52 + hash(k + 3, q * 5) ** 1.2 * .46; pl.push([c * Math.cos(a), y + (hash(k, q) - .5) * .35, c * Math.sin(a), m]); }
   for (const p of pl) { const l = Math.hypot(p[0], p[1], p[2]); p[0] /= l; p[1] /= l; p[2] /= l; }
@@ -21,14 +22,14 @@ export function stoneMat(tR, tRN, o) { const low = o.low, m = new THREE.MeshStan
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
     varying vec3 vRP,vRN,vRQ;varying vec2 vRI;uniform sampler2D tR,tRN;vec3 rn,bw;vec3 tri(sampler2D t,vec3 p){return texture2D(t,p.zy).rgb*bw.x+texture2D(t,p.xz).rgb*bw.y+texture2D(t,p.xy).rgb*bw.z;}
     vec3 trn(vec3 p){vec3 a=texture2D(tRN,p.zy).xyz*2.-1.,b=texture2D(tRN,p.xz).xyz*2.-1.,c=texture2D(tRN,p.xy).xyz*2.-1.;return vec3(0.,a.y,a.x)*bw.x+vec3(b.x,0.,b.y)*bw.y+vec3(c.x,c.y,0.)*bw.z;}`)
-    .replace('#include <map_fragment>', `rn=normalize(vRN);bw=pow(abs(rn),vec3(6.));bw/=bw.x+bw.y+bw.z;float rd=length(vRP-cameraPosition),rf=1.-smoothstep(45.,150.,rd);
-      vec3 r2=tri(tR,vRQ.zxy*.23+.37),rc=mix(vec3(.082),tri(tR,vRQ),.2+.58*rf)*mix(vec3(1.),clamp(r2/.082,0.,2.4),.55);float lm=dot(rc,vec3(.333));
+    .replace('#include <map_fragment>', `rn=normalize(vRN);${QL.lite ? 'vec3 ab=abs(rn);bw=ab.x>ab.y&&ab.x>ab.z?vec3(1,0,0):ab.y>ab.z?vec3(0,1,0):vec3(0,0,1);' : 'bw=pow(abs(rn),vec3(6.));bw/=bw.x+bw.y+bw.z;'}float rd=length(vRP-cameraPosition),rf=1.-smoothstep(45.,150.,rd);
+      vec3 r2=${QL.lite ? 'vec3(.082)' : 'tri(tR,vRQ.zxy*.23+.37)'},rc=mix(vec3(.082),tri(tR,vRQ),.2+.58*rf)*mix(vec3(1.),clamp(r2/.082,0.,2.4),.55);float lm=dot(rc,vec3(.333));
       ${o.moss ? `float ms=smoothstep(.62,.95,rn.y*.75+(.085-r2.g)*3.4+vRI.x*.28)*${o.mossK || '1.'};rc=mix(rc,vec3(.05,.066,.02)*(.45+lm*7.),ms*${o.moss.toFixed(2)});` : ''}
       diffuseColor.rgb*=mix(vec3(dot(rc,vec3(.333))),rc,${(o.sat ?? 1).toFixed(2)})*${o.gain.toFixed(2)}+${(o.add || 0).toFixed(3)};
       ${o.tint ? `diffuseColor.rgb*=mix(vec3(${o.tint[0]}),vec3(${o.tint[1]}),smoothstep(.1,.9,vRI.x));` : ''}
       float ct=${o.contact ? 'smoothstep(.12,.52,vRI.y+(lm-.08)*1.6)' : '1.'};diffuseColor.rgb*=mix(${o.dust || 'vec3(.55,.50,.46)'},vec3(1.),ct);
       ${o.snow ? `float sw=smoothstep(${o.snow - 18}.,${o.snow + 18}.,vRP.y)*smoothstep(.50,.66,rn.y+(lm-.08)*2.2+(r2.g-.08)*1.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.79,.86),sw);` : 'float sw=0.;'}`)
-    .replace('#include <normal_fragment_maps>', `{vec3 q=trn(vRQ)*rf*.8${low ? '' : '+trn(vRQ.zxy*.23+.37).yzx*.8'};normal=normalize((viewMatrix*vec4(normalize(rn+(q-rn*dot(q,rn))*(1.-.75*sw)),0.)).xyz);}`)
+    .replace('#include <normal_fragment_maps>', QL.lite ? 'normal=normalize((viewMatrix*vec4(rn,0.)).xyz);' : `{vec3 q=trn(vRQ)*rf*.8${low ? '' : '+trn(vRQ.zxy*.23+.37).yzx*.8'};normal=normalize((viewMatrix*vec4(normalize(rn+(q-rn*dot(q,rn))*(1.-.75*sw)),0.)).xyz);}`)
     .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=' + (o.bounce || 1).toFixed(2) + '*mix(.42,1.,ct)*clamp(.45+lm*7.,.4,1.1);reflectedLight.indirectSpecular*=ct*.6;'); };
   m.customProgramCacheKey = () => 'stone' + JSON.stringify(o); return m; }
 
@@ -48,7 +49,7 @@ export function farStone(m, tR, tRN, { snow = 1, k = 1 } = {}) { const old = m.o
 export const LODS = new Map();
 const PAL = 85; // дальше камень не отбрасывает видимую тень: ни от солнца, ни от фар
 export function rockPool(stat, scene, low) {
-  const pools = new Map(), src = [], sp = new THREE.Sphere(), qk = low ? .6 : 1;
+  const pools = new Map(), src = [], sp = new THREE.Sphere(), qk = QL.lite ? .3 : low ? .6 : 1;
   for (let i = stat.length - 1; i >= 0; i--) { const m = stat[i]; if (!m.userData.pool || !LODS.has(m.geometry)) continue; stat.splice(i, 1); scene.remove(m);
     const key = m.geometry.uuid + m.material.uuid + !!m.instanceColor; let p = pools.get(key); if (!p) pools.set(key, p = { geo: m.geometry, mat: m.material, col: !!m.instanceColor, cap: 0 }); p.cap += m.count;
     const A = m.instanceMatrix.array, n = m.count, B = new Float32Array(n * 4); for (let k = 0; k < n; k++) { const o = k * 16, r = Math.sqrt(Math.max(A[o] ** 2 + A[o + 1] ** 2 + A[o + 2] ** 2, A[o + 4] ** 2 + A[o + 5] ** 2 + A[o + 6] ** 2, A[o + 8] ** 2 + A[o + 9] ** 2 + A[o + 10] ** 2)); B.set([A[o + 12], A[o + 13], A[o + 14], r], k * 4); }

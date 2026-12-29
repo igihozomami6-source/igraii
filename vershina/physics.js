@@ -1,6 +1,6 @@
 // Физика внедорожника: твёрдое тело с 6 степенями свободы, 4 независимых колеса,
 // раздатка и блокировки, скольжение шин, продавливание грунта, вода, лебёдка, столкновения.
-import { HALF, WATER, BRIDGE, heightAt, deformAt, surfaceAt, stamp, inRiver, onBridge, brookAt } from './terrain.js?v=63';
+import { HALF, WATER, BRIDGE, heightAt, deformAt, surfaceAt, stamp, inRiver, onBridge, brookAt } from './terrain.js?v=64';
 const G = 9.81, DT = 1 / 240;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 // Машины: размеры, масса, подвеска, мотор. Колёса: x + влево, z + вперёд, сначала передняя ось
@@ -108,7 +108,7 @@ export class Car {
   // мягкий верхний слой проминается под колесом ещё до того, как останется колея
   softY(x, z, y, near, soft) { const h = this.groundY(x, z, y, near); return soft ? h - Math.max(0, soft - deformAt(this.T, x, z)) * .8 : h; }
   update(dt, inp) {
-    this.acc = Math.min(this.acc + dt, .06); this.dirty.length = 0; this.T.slide?.(this.p[0], this.p[2], this.dirty); this.impact *= .85;
+    this.acc = Math.min(this.acc + dt, .13); this.dirty.length = 0; this.T.slide?.(this.p[0], this.p[2], this.dirty); this.impact *= .85;
     while (this.acc >= DT) { this.pp = [...this.p]; this.pq = [...this.q]; this.step(inp); this.acc -= DT; }
     return this.acc / DT;
   }

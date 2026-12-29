@@ -1,6 +1,7 @@
 // Вода всех трасс: волны, течение, глубина, блики на дне, пена, следы машины, дождь
 // и отражение берегов, деревьев и мостов по прошлому кадру (его готовит post.js).
 import * as THREE from './lib/three.module.js';
+import { Q as QL } from './lite.js?v=64';
 export const WET = { rf: { value: null }, pv: { value: new THREE.Matrix4() }, on: { value: 0 }, seen: false };
 // Текстура волн, бесшовная: наклон x и z, высота, кружево (блики на дне и пена)
 let WT = null; function waves() { if (WT) return WT; const S = 512, H = new Float32Array(S * S), TAU = Math.PI * 2; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, cx = new Float32Array(S), sx = new Float32Array(S), cz = new Float32Array(S), sz = new Float32Array(S);
@@ -9,7 +10,7 @@ let WT = null; function waves() { if (WT) return WT; const S = 512, H = new Floa
   const G = 11, px = [], pz = []; for (let i = 0; i < G * G; i++) { px.push(rnd()); pz.push(rnd()); } const D = new Uint8Array(S * S * 4), u8 = v => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const q = j * S + i, l = j * S + (i + S - 1) % S, r = j * S + (i + 1) % S, u = ((j + S - 1) % S) * S + i, d = ((j + 1) % S) * S + i, x = i / S * G, z = j / S * G, X = x | 0, Z = z | 0; let a = 9, b = 9; for (let v = -1; v < 2; v++) for (let w = -1; w < 2; w++) { const c = ((Z + v + G) % G) * G + (X + w + G) % G, e = X + w + px[c] - x, f = Z + v + pz[c] - z, t = e * e + f * f; if (t < a) { b = a; a = t; } else if (t < b) b = t; }
     D[q * 4] = u8(.5 + (H[l] - H[r]) * 3.2); D[q * 4 + 1] = u8(.5 + (H[u] - H[d]) * 3.2); D[q * 4 + 2] = u8(H[q] * .36); D[q * 4 + 3] = u8(1 - (Math.sqrt(b) - Math.sqrt(a)) * 2.1); }
-  WT = new THREE.DataTexture(D, S, S); WT.wrapS = WT.wrapT = THREE.RepeatWrapping; WT.minFilter = THREE.LinearMipmapLinearFilter; WT.magFilter = THREE.LinearFilter; WT.generateMipmaps = true; WT.anisotropy = 8; WT.needsUpdate = true; return WT; }
+  WT = new THREE.DataTexture(D, S, S); WT.wrapS = WT.wrapT = THREE.RepeatWrapping; WT.minFilter = THREE.LinearMipmapLinearFilter; WT.magFilter = THREE.LinearFilter; WT.generateMipmaps = true; WT.anisotropy = QL.lite ? 1 : 8; WT.needsUpdate = true; return WT; }
 
 // с мель, m глубже, d глубина, k мутность, w высота волны, fl течение, r бурность, fo пена у берега, ca блики на дне
 const LOOK = {
@@ -30,6 +31,13 @@ const f = (v, n = 4) => Number(v).toFixed(n), v3 = a => `vec3(${a.map(x => f(x))
 export function createWater({ T, hT, U, low, HALF, CELL, N, MAP, glsl = '' }) {
   const NW = low ? 6 : 10, wk = Array.from({ length: NW }, () => new THREE.Vector4(0, 0, 99, 0)), uW = { value: wk }, uV = { value: new THREE.Vector3(0, 1, 0) }, tW = { value: waves() }, steps = low ? 14 : 26, all = [];
   const mat = (kind, o = {}) => { const L = LOOK[kind], SEA = kind === 'sea', HOLE = kind === 'hole', BIG = SEA || kind === 'dvina', m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .06, transparent: true, depthWrite: false, envMapIntensity: 1.2, side: HOLE ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'water'; if (HOLE) m.depthWrite = true;
+    // низкое качество: глубина, одна волна и цвет неба вместо отражений
+    if (QL.lite) { m.onBeforeCompile = s => { Object.assign(s.uniforms, { tH: { value: hT }, tW, uT: U.uT }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform highp sampler2D tH;uniform sampler2D tW;uniform float uT;vec2 gN;float gA;float hW(vec2 w){vec2 u=(w+${f(HALF, 3)})/${f(CELL, 5)};ivec2 i=clamp(ivec2(floor(u)),ivec2(0),ivec2(${N - 2}));vec2 a=clamp(u-vec2(i),0.,1.);return mix(mix(texelFetch(tH,i,0).r,texelFetch(tH,i+ivec2(1,0),0).r,a.x),mix(texelFetch(tH,i+ivec2(0,1),0).r,texelFetch(tH,i+ivec2(1,1),0).r,a.x),a.y);}`)
+        .replace('#include <map_fragment>', `float dp=${HOLE ? '2.5' : 'vW.y-hW(vW.xz)'};if(dp<-.02)discard;vec4 wv4=texture2D(tW,vW.xz*.07-vec2(${f(L.fl[0])},${f(L.fl[1])})*uT*.07);gN=(wv4.xy-.5)*${f(L.w)};float foam=smoothstep(.2,.0,dp)*smoothstep(.35,.8,wv4.a)*${f(L.fo)};gA=max(1.-exp(-dp*${f(L.k)}),foam*.8);diffuseColor.rgb=mix(mix(mix(${v3(L.s)},${v3(L.m)},smoothstep(.1,1.5,dp)),${v3(L.d)},smoothstep(1.2,5.,dp)),vec3(.8,.84,.85),foam*.9);`)
+        .replace('#include <color_fragment>', '').replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(normalize(vec3(gN.x,1.,gN.y)),0.)).xyz);')
+        .replace('#include <opaque_fragment>', `{vec3 V=normalize(cameraPosition-vW);float F=.03+.6*pow(1.-clamp(dot(normalize(vec3(gN.x,1.,gN.y)),V),0.,1.),4.);vec3 sk=vec3(.5);\n#ifdef USE_FOG\nsk=fogColor;\n#endif\nfloat A=clamp(1.-(1.-gA*.97)*(1.-F),.02,1.);outgoingLight=(totalDiffuse*gA*(1.-F)+sk*F)/A;diffuseColor.a=A;}\n#include <opaque_fragment>`); };
+      m.customProgramCacheKey = () => 'waterL' + kind + MAP.id; return m; }
     m.onBeforeCompile = s => { Object.assign(s.uniforms, { tH: { value: hT }, tW, tRf: WET.rf, uPV: WET.pv, uOn: WET.on, uT: U.uT, uCar: U.uCar, uRain: MAP.kili && !MAP.ring ? { value: 0 } : U.uRain, uWk: uW, uVel: uV });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>

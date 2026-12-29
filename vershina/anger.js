@@ -1,7 +1,7 @@
 // Злость: крупный зверь после удара может устоять и броситься на машину, сородичи сбитого тоже.
 // Люди, если сбито больше двух человек, кидают в машину камни и палки.
 import * as THREE from './lib/three.module.js';
-import { groundH, heightAt } from './terrain.js?v=63';
+import { groundH, heightAt } from './terrain.js?v=64';
 const V = THREE.Vector3, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 //             устоит до м/с, урон за удар, пауза между ударами, толчок
 const BIG = { elephant: [12, .075, 2.6, 2.6], hippo: [9.5, .065, 2.2, 1.7], buffalo: [7.5, .06, 1.8, 1.2], moose: [6, .045, 1.7, .8], yak: [6.5, .05, 1.8, 1], bear: [6, .04, 1.4, .5] };
