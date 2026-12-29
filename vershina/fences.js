@@ -1,6 +1,6 @@
 // Заборы, жерди, отбойники, парапеты и стенки из камня или снега: стоят секциями, от удара разваливаются на части.
 import * as THREE from './lib/three.module.js';
-import { heightAt } from './terrain.js?v=55';
+import { heightAt } from './terrain.js?v=56';
 const V = THREE.Vector3, M4 = THREE.Matrix4, Q4 = THREE.Quaternion, rnd = Math.random, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), Zv = new V(0, 0, 1), Yv = new V(0, 1, 0);
 // у досок и жердей волокна идут вдоль оси z
 const along = g => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getZ(i) + .5, (p.getX(i) + p.getY(i)) * .5 + .5); return g; };

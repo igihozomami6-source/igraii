@@ -1,17 +1,17 @@
 // Картинка мира: земля с настоящей колеёй, лес, папоротник, река, мост, дождь.
-import { buildTrees } from './trees.js?v=55';
+import { buildTrees } from './trees.js?v=56';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { img, load } from './tex.js?v=55';
-import { createWater } from './water.js?v=55';
-import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=55';
-import { layout, buildVillage } from './village.js?v=55';
-import { cityLayout, buildCity } from './city.js?v=55';
-import { buildLife, loadHerds } from './life.js?v=55';
-import { zoneAt, ZH } from './kili_land.js?v=55';
-import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=55';
-import { ringUnder } from './ring.js?v=55';
-import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=55';
+import { img, load } from './tex.js?v=56';
+import { createWater } from './water.js?v=56';
+import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=56';
+import { layout, buildVillage } from './village.js?v=56';
+import { cityLayout, buildCity } from './city.js?v=56';
+import { buildLife, loadHerds } from './life.js?v=56';
+import { zoneAt, ZH } from './kili_land.js?v=56';
+import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=56';
+import { ringUnder } from './ring.js?v=56';
+import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=56';
 export { camp };
 export const U = { uT: { value: 0 }, uCar: { value: new THREE.Vector3() }, uRain: { value: 1 }, uFogTop: { value: new THREE.Color() }, uFogK: { value: .05 } };
 // --- туман: гуще в низинах
@@ -125,7 +125,7 @@ export async function buildWorld(T, scene, renderer, Q) {
     for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) P(i, j, 0); for (let i = 0; i < w; i++) P(i, 0, 1.2); for (let i = 0; i < w; i++) P(i, CH, 1.2); for (let i = 0; i < w; i++) P(0, i, 1.2); for (let i = 0; i < w; i++) P(CH, i, 1.2);
     const pa = new THREE.BufferAttribute(p, 3), na = new THREE.BufferAttribute(nr, 3), g = idx.map(ix => { const q = new THREE.BufferGeometry(); q.setAttribute('position', pa); q.setAttribute('normal', na); q.setIndex(ix); q.boundingSphere = new THREE.Sphere(new THREE.Vector3((ci + .5) * CH * CELL - HALF, (lo + hi) / 2, (cj + .5) * CH * CELL - HALF), Math.hypot(CH * CELL * .71, (hi - lo) / 2 + 1)); return q; });
     const m = new THREE.Mesh(g[0], matT); m.receiveShadow = true; m.userData.g = g; scene.add(m); chunks.push(m); }
-  const pq = Math.round(patch / (Q.low ? .2 : .15)), pg = new THREE.PlaneGeometry(patch, patch, pq, pq).rotateX(-Math.PI / 2), pm = new THREE.Mesh(pg, matP); pm.frustumCulled = false; pm.receiveShadow = true; scene.add(pm);
+  const pq = Math.round(patch / (Q.low ? .2 : .15)), pg = new THREE.PlaneGeometry(patch, patch, pq, pq).rotateX(-Math.PI / 2), pm = new THREE.Mesh(pg, matP); pm.frustumCulled = false; pm.receiveShadow = true; scene.add(pm); for (const m of [...chunks, ...supers, pm]) m.renderOrder = 1; // земля после остального непрозрачного: её тяжёлая раскраска не считается под лесом, скалами и машиной
   // ================= листва: общий шейдер
   const foliage = (map, o = {}) => { const m = new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, alphaTest: .42, roughness: o.r ?? .62, vertexColors: true, envMapIntensity: .8 }); m.alphaToCoverage = !Q.low;
     const vs = s => { s.uniforms.uT = U.uT; s.uniforms.uCar = U.uCar; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;uniform vec3 uCar;').replace('#include <begin_vertex>', `#include <begin_vertex>

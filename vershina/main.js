@@ -1,22 +1,22 @@
 import * as THREE from './lib/three.module.js';
-import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=55';
-import { ZH } from './kili_land.js?v=55';
-import { Car, CFGS } from './physics.js?v=55';
-import { buildTrail } from './logs.js?v=55';
-import { buildWinter } from './winter.js?v=55';
-import { buildRepair, createWheels, dent, undent } from './damage.js?v=55';
-import { makeFire } from './fire.js?v=55';
-import { makeWinch } from './winch.js?v=55';
-import { makeWipers } from './wipers.js?v=55';
-import { createBreaks } from './breakoff.js?v=55';
-import { carU, LOW, setWinter } from './carmodel.js?v=55';
-import { VEH } from './vehicles.js?v=55';
-import { buildWorld, preload, U, camp } from './world.js?v=55';
-import { Post } from './post.js?v=55';
-import { createAudio } from './sound.js?v=55';
-import { createGarage } from './garage.js?v=55';
-import { createCoop, roomMap } from './coop.js?v=55';
-import { createGhost } from './ghost.js?v=55';
+import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=56';
+import { ZH } from './kili_land.js?v=56';
+import { Car, CFGS } from './physics.js?v=56';
+import { buildTrail } from './logs.js?v=56';
+import { buildWinter } from './winter.js?v=56';
+import { buildRepair, createWheels, dent, undent } from './damage.js?v=56';
+import { makeFire } from './fire.js?v=56';
+import { makeWinch } from './winch.js?v=56';
+import { makeWipers } from './wipers.js?v=56';
+import { createBreaks } from './breakoff.js?v=56';
+import { carU, LOW, setWinter } from './carmodel.js?v=56';
+import { VEH } from './vehicles.js?v=56';
+import { buildWorld, preload, U, camp } from './world.js?v=56';
+import { Post } from './post.js?v=56';
+import { createAudio } from './sound.js?v=56';
+import { createGarage } from './garage.js?v=56';
+import { createCoop, roomMap } from './coop.js?v=56';
+import { createGhost } from './ghost.js?v=56';
 const $ = i => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rasputitsa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rasputitsa.' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
@@ -46,7 +46,7 @@ function lampLight() { if (!preset) return; const [L, R] = bits && model ? bits.
 function washLamps() { carU.uLamp.value = 0; lampSay = false; lampLight(); }
 function setTime(k) { const p = preset = TIMES[k]; store.set('time', k); if (!envs[k]) { const t = skyEnv(p), pm = new THREE.PMREMGenerator(renderer); envs[k] = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose(); }
   scene.environment = envs[k]; scene.environmentIntensity = p.env / Math.max(.05, { day: 1, dusk: .55, night: .16 }[k]) * 1; scene.fog.color.set(p.fog); scene.fog.density = p.den * (MAP.city ? .6 : 1); scene.background = new THREE.Color(p.fog); sky.material.uniforms.a.value.set(p.sky[0]); sky.material.uniforms.b.value.set(p.sky[1]); sky.material.uniforms.c.value.set(p.fog);
-  sun.color.set(p.sun); sun.intensity = p.si; hemi.color.set(p.hs); hemi.groundColor.set(p.hg); hemi.intensity = p.hi; coneK = { day: .05, dusk: .1, night: .13 }[k]; post.fin.uniforms.uE.value = p.exp; post.fin.uniforms.uSat.value = p.sat; world.lit.v = p.lit; world.rain.material.uniforms.uC.value.set(p.sun).multiplyScalar(p.lit * .8 + .1); if (MAP.kili) { if (!MAP.ring) { U.uRain.value = 0; carU.uWet.value = 0; } coneK *= k === 'night' ? .7 : k === 'dusk' ? .3 : 0; } spot.shadow.intensity = k === 'day' ? 0 : 1; spot.shadow.autoUpdate = k !== 'day'; lampLight(); $('btime').textContent = p.n; }
+  sun.color.set(p.sun); sun.intensity = p.si; hemi.color.set(p.hs); hemi.groundColor.set(p.hg); hemi.intensity = p.hi; coneK = { day: .05, dusk: .1, night: .13 }[k]; post.fin.uniforms.uE.value = p.exp; post.fin.uniforms.uSat.value = p.sat; world.lit.v = p.lit; world.rain.material.uniforms.uC.value.set(p.sun).multiplyScalar(p.lit * .8 + .1); if (MAP.kili) { if (!MAP.ring) { U.uRain.value = 0; carU.uWet.value = 0; } coneK *= k === 'night' ? .7 : k === 'dusk' ? .3 : 0; } spot.castShadow = !Q.low && k !== 'day'; spot.shadow.intensity = k === 'day' ? 0 : 1; spot.shadow.autoUpdate = k !== 'day'; lampLight(); $('btime').textContent = p.n; }
 let sky;
 async function init() {
   const cv = $('c'); renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', stencil: false }); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false; renderer.debug.checkShaderErrors = !!window.__test && !window.__fast;
