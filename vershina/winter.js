@@ -1,6 +1,6 @@
 // Смена колёс перед снегом: справа от дороги светятся зимние колёса, над ними щит «ЗАМЕНИТЬ КОЛЁСА». Проехал по ним, и шипы стоят.
 import * as THREE from './lib/three.module.js';
-import { MAP, groundH, surfaceAt } from './terrain.js?v=67';
+import { MAP, groundH, surfaceAt } from './terrain.js?v=68';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const signTex = (a, b, on) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 288; const g = c.getContext('2d'), r = (x, y, w, h, q) => { g.beginPath(); g.roundRect(x, y, w, h, q); }; g.fillStyle = on ? '#063a63' : '#1d4a2c'; g.fillRect(0, 0, 1024, 288); g.strokeStyle = '#bff0ff'; g.lineWidth = 9; r(14, 14, 996, 260, 26); g.stroke(); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; const T = (t, y, px) => { g.font = `800 ${px}px "Arial Narrow",Arial,sans-serif`; const w = g.measureText(t).width, k = Math.min(1.12, 900 / w); g.save(); g.translate(512, y); g.scale(k, 1); g.fillText(t, 0, 0); g.restore(); }; T(a, 112, 122); g.fillStyle = '#9fe6ff'; T(b, 214, 58); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 export function buildWinter(T, scene, colliders) {

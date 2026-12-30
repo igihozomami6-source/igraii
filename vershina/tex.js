@@ -1,7 +1,7 @@
 // Картинки трассы: качаются один раз, раскодируются в стороне от главного потока, копии текстур делят одну память.
 // ?t=1 не меняется при выпуске новой версии, чтобы браузер не качал картинки заново. Поменяли саму картинку: поднять TV.
 import * as THREE from './lib/three.module.js';
-import { Q as QL } from './lite.js?v=67';
+import { Q as QL } from './lite.js?v=68';
 const TV = 1, IM = new Map(), DONE = new Map();
 const once = (n, k) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = 'tex/' + n + '?t=' + TV + (k ? '&r=' + k : ''); });
 export const img = n => { let p = IM.get(n); if (!p) IM.set(n, p = once(n).catch(() => new Promise(r => setTimeout(r, 700)).then(() => once(n, 1))).then(i => { DONE.set(n, new THREE.Source(i)); return i; })); return p; };

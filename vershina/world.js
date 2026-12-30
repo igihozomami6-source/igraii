@@ -1,18 +1,18 @@
 // Картинка мира: земля с настоящей колеёй, лес, папоротник, река, мост, дождь.
-import { buildTrees } from './trees.js?v=67';
+import { buildTrees } from './trees.js?v=68';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { img, load } from './tex.js?v=67';
-import { createWater } from './water.js?v=67';
-import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=67';
-import { layout, buildVillage } from './village.js?v=67';
-import { cityLayout, buildCity } from './city.js?v=67';
-import { buildLife, loadHerds } from './life.js?v=67';
-import { zoneAt, ZH } from './kili_land.js?v=67';
-import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=67';
-import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=67';
-import { ringUnder } from './ring.js?v=67';
-import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=67';
+import { img, load } from './tex.js?v=68';
+import { createWater } from './water.js?v=68';
+import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=68';
+import { layout, buildVillage } from './village.js?v=68';
+import { cityLayout, buildCity } from './city.js?v=68';
+import { buildLife, loadHerds } from './life.js?v=68';
+import { zoneAt, ZH } from './kili_land.js?v=68';
+import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=68';
+import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=68';
+import { ringUnder } from './ring.js?v=68';
+import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=68';
 export { camp };
 export const U = { uT: { value: 0 }, uCar: { value: new THREE.Vector3() }, uRain: { value: 1 }, uFogTop: { value: new THREE.Color() }, uFogK: { value: .05 } };
 // --- туман: гуще в низинах

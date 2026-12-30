@@ -1,6 +1,6 @@
 // Пожар и взрыв после долгого падения с переворотами. Машина горит, взрывается, потом её меняют на целую у дороги.
 import * as THREE from './lib/three.module.js';
-import { heightAt } from './terrain.js?v=67';
+import { heightAt } from './terrain.js?v=68';
 const rn = Math.random, V = THREE.Vector3, N = 34;
 export function makeFire(T, scene, emit) {
   // обломки взрыва
