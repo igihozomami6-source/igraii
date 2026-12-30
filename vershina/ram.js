@@ -1,12 +1,12 @@
 // Ram 1500 TRX: 5,93 × 2,24 × 2,05 м, база 3685, шины 325/65 R18 (35 дюймов). По фото настоящей машины.
-import { detail } from './detail.js?v=66';
+import { detail } from './detail.js?v=67';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { makeDriver } from './driver.js?v=66';
-import { kit, makeWheel } from './carmodel.js?v=66';
-import { tools } from './vehicles.js?v=66';
-import { Shell, rp, circ, strip } from './shell.js?v=66';
-import { sheet, sweep, honey, letters, coil, screen } from './parts.js?v=66';
+import { makeDriver } from './driver.js?v=67';
+import { kit, makeWheel } from './carmodel.js?v=67';
+import { tools } from './vehicles.js?v=67';
+import { Shell, rp, circ, strip } from './shell.js?v=67';
+import { sheet, sweep, honey, letters, coil, screen } from './parts.js?v=67';
 const PI = Math.PI, H = PI / 2, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, ga = (x, c, w) => Math.exp(-(((x - c) / w) ** 2)), cl = (x, a, b) => Math.min(b, Math.max(a, x)), P = (s, x, y, z) => [s * x, y, z];
 
 export function buildRam(color = '#a3150f') {

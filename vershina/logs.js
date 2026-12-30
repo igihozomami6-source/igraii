@@ -1,8 +1,8 @@
 // Брёвна через лесной ручей и трамплины: сами брёвна, опоры, вода, камни в русле, щиты перед препятствием.
 import * as THREE from './lib/three.module.js';
-import { tex as texOf } from './tex.js?v=66';
+import { tex as texOf } from './tex.js?v=67';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { groundH, brookBend, hash } from './terrain.js?v=66';
+import { groundH, brookBend, hash } from './terrain.js?v=67';
 const TAU = Math.PI * 2;
 export function buildTrail(T, scene, colliders) {
   const L = T.roads[0].p, n = L.length, G = (x, z) => groundH(T, x, z); let sd = 7; const rnd = () => hash(sd++, 91);
