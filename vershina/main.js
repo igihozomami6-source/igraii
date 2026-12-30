@@ -1,23 +1,23 @@
 import * as THREE from './lib/three.module.js';
-import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=68';
-import { ZH } from './kili_land.js?v=68';
-import { Car, CFGS } from './physics.js?v=68';
-import { buildTrail } from './logs.js?v=68';
-import { buildWinter } from './winter.js?v=68';
-import { buildRepair, createWheels, dent, undent, dentLater, mash, settle, keepShape } from './damage.js?v=68';
-import { makeFire } from './fire.js?v=68';
-import { makeWinch } from './winch.js?v=68';
-import { makeWipers } from './wipers.js?v=68';
-import { createBreaks } from './breakoff.js?v=68';
-import { carU, LOW, setWinter } from './carmodel.js?v=68';
-import { VEH } from './vehicles.js?v=68';
-import { buildWorld, preload, U, camp } from './world.js?v=68';
-import { Post } from './post.js?v=68';
-import { createAudio } from './sound.js?v=68';
-import { createGarage } from './garage.js?v=68';
-import { createCoop, roomMap } from './coop.js?v=68';
-import { createGhost } from './ghost.js?v=68';
-import { Q, NAMES, PIX, SOFT, strip, blob } from './lite.js?v=68';
+import { buildTerrainFast, HALF, N, CELL, SURF, WATER, riverX, heightAt, BRIDGE, FORD, noise, MAPS, MAP, setMap } from './terrain.js?v=69';
+import { ZH } from './kili_land.js?v=69';
+import { Car, CFGS } from './physics.js?v=69';
+import { buildTrail } from './logs.js?v=69';
+import { buildWinter } from './winter.js?v=69';
+import { buildRepair, createWheels, dent, undent, dentLater, mash, settle, keepShape } from './damage.js?v=69';
+import { makeFire } from './fire.js?v=69';
+import { makeWinch } from './winch.js?v=69';
+import { makeWipers } from './wipers.js?v=69';
+import { createBreaks } from './breakoff.js?v=69';
+import { carU, LOW, setWinter } from './carmodel.js?v=69';
+import { VEH } from './vehicles.js?v=69';
+import { buildWorld, preload, U, camp } from './world.js?v=69';
+import { Post } from './post.js?v=69';
+import { createAudio } from './sound.js?v=69';
+import { createGarage } from './garage.js?v=69';
+import { createCoop, roomMap } from './coop.js?v=69';
+import { createGhost } from './ghost.js?v=69';
+import { Q, NAMES, PIX, SOFT, strip, blob } from './lite.js?v=69';
 const $ = i => document.getElementById(i), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rasputitsa.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('rasputitsa.' + k, JSON.stringify(v)); } catch { } } };
 const touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(pointer:fine)').matches;
@@ -70,14 +70,20 @@ async function init() {
   beam = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, 26, 20, 1, true).translate(0, 13, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: U.uT }, vertexShader: 'varying float t;varying vec3 n,v;void main(){t=uv.y;vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float t;varying vec3 n,v;uniform float uT;void main(){float f=pow(abs(dot(normalize(n),normalize(v))),2.);gl_FragColor=vec4(vec3(1.,.55,.12)*.4*f*(1.-t)*(.85+.15*sin(uT*3.)),1.);}' })); beam.renderOrder = 4; scene.add(beam);
   await say('Прогреваю двигатель', 88); audio.prep(veh);
   coop = createCoop({ bits, store, scene, T, garage, toast, audio, mission, world, spawn, touch, ctx: () => ({ car, model, veh, winter, cam, low: Q.low }), begin: () => start(), started: () => went, hand: () => inp.hand, lamps: () => cone.visible, fire: () => blaze?.st || 0, along: () => mission.at ?? 0, dark: () => preset === TIMES.day ? .12 : preset === TIMES.dusk ? .6 : 1,
-    hopped: o => { ghost?.spoil(); if (MAP.lap) { mission.on = true; mission.run = false; mission.i = 0; mission.t = 0; mission.dl = null; mission.at = undefined; mission.off.fill(null); return; } mission.on = true; mission.hop = true; mission.i = o.i; mission.t = o.t; if (tyres) setTyres(o.win); } }); ghost = createGhost({ store, scene, T, mission, ctx: () => ({ car, veh }), changed: () => ghostNote() }); if (mission.on && mission.i) ghost.resume(mission.t); ghostBtn(); syncCar(1); strip(scene); await ghost.first; frame(0, true); prime(); frame(1 / 60, true); await say('Готово', 100); $('load').classList.add('off'); $('menu').classList.add('on'); document.body.classList.add('ready'); window.__ready = true;
+    hopped: o => { ghost?.spoil(); if (MAP.lap) { mission.on = true; mission.run = false; mission.i = 0; mission.t = 0; mission.dl = null; mission.at = undefined; mission.off.fill(null); return; } mission.on = true; mission.hop = true; mission.i = o.i; mission.t = o.t; if (tyres) setTyres(o.win); } }); ghost = createGhost({ store, scene, T, mission, ctx: () => ({ car, veh }), changed: () => ghostNote() }); if (mission.on && mission.i) ghost.resume(mission.t); ghostBtn(); syncCar(1); strip(scene); slim(); await ghost.first; frame(0, true); prime(); frame(1 / 60, true); await say('Готово', 100); $('load').classList.add('off'); $('menu').classList.add('on'); document.body.classList.add('ready'); window.__ready = true;
   const h = window.claude?.hot; h?.snapshot?.(() => ({ p: car.p, yaw: yawOf(), i: mission.i, t: mission.t, on: mission.on, play: playing, mud: carU.uMud.value })); const st = d => { if (d?.play) { car.reset(d.p[0], d.p[2], d.yaw); mission.i = d.i; mission.t = d.t; mission.on = d.on; carU.uMud.value = d.mud; start(); } }; h?.ready ? h.ready(st) : st(h?.data);
   if (!window.__test) requestAnimationFrame(loop);
 }
+// телефон: большая картинка уже в видеокарте, вторую копию в памяти не держим. Общие с машиной и те, что делят один холст, не трогаем
+function slim() { if (!Q.touch) return; const use = new Map(), car = new Set(), tx = (o, f) => { for (const m of [].concat(o.material || [])) { for (const t of Object.values(m)) if (t?.isTexture) f(t); for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture) f(u.value); } };
+  model.group.traverse(o => tx(o, t => car.add(t.source))); scene.traverse(o => tx(o, t => { if (t.source.data instanceof HTMLCanvasElement) (use.get(t.source) || use.set(t.source, new Set()).get(t.source)).add(t); }));
+  for (const [s, l] of use) { const c = s.data; if (l.size > 1 || [...l][0].userData.live || car.has(s) || c.width * c.height < 5e5) continue; const [t] = l, { width, height } = c, go = () => { t.onUpdate = null; t.userData.slim = true; s.data = { width, height }; c.width = c.height = 0; }; if (renderer.properties.get(t).__webglTexture) go(); else t.onUpdate = go; } }
 // смена машины: модель, физика и свет переезжают на новую, место на трассе сохраняется
 const models = {}; const colorOf = k => store.get('color.' + k, k === 'suv' ? store.get('color', VEH.suv.col) : VEH[k].col);
+// телефону не хватает памяти на несколько машин: Safari молча перезапускает страницу, и игрок оказывается в начале. Поэтому прежнюю машину отпускаем, до сборки новой
+function drop(k) { const m = models[k]; if (!m) return; bits.forget(m); m.group.remove(spot, spot.target, tail, cone); if (m.wnc) scene.remove(m.wnc.far); const free = o => { o.geometry?.dispose(); for (const x of [].concat(o.material || [])) { for (const t of Object.values(x)) if (t?.isTexture && !t.userData.slim) t.dispose(); } for (const l of [o.userData.stock, ...Object.values(o.userData.set || {})]) l?.forEach?.(q => q.traverse(free)); }; m.group.traverse(free); garage.drop(); delete models[k]; }
 function setVehicle(k) {
-  noFire(); const old = car, place = old && { x: old.p[0], z: old.p[2], yaw: yawOf(), safe: old.safe }; if (model) scene.remove(model.group);
+  noFire(); settle(); const last = veh; if (model && last !== k && Q.touch) { scene.remove(model.group); drop(last); model = null; } const old = car, place = old && { x: old.p[0], z: old.p[2], yaw: yawOf(), safe: old.safe }; if (model) scene.remove(model.group);
   veh = k; store.set('veh', k); model = models[k] ??= VEH[k].build(colorOf(k)); view = model.view; scene.add(model.group);
   const [lx, ly, lz] = view.lamps; spot.position.set(0, ly + .19, lz + .12); spot.target.position.set(0, ly - 1.66, lz + 14); tail.position.set(...view.tail); cone.children.forEach((m, i) => { m.position.set(i ? -lx : lx, ly, lz); m.scale.setScalar(view.beam); }); model.group.add(spot, spot.target, tail, cone); model.lampW.emissiveIntensity = spot.visible ? 5 : .1;
   car = new Car(T, world.colliders, garage.cfg(CFGS[k], k)); car.tyre = garage.grip(k); car.mate = c => coop?.step(c); garage.sync(); if (place) { car.reset(place.x, place.z, place.yaw); car.safe = place.safe; } setTyres(winter); snapCam = true; if (Q.lite) strip(model.group); wheelIcons(); marks(); wip = model.wip ??= makeWipers(model); model.wnc ??= makeWinch(model, k); loadHarm();

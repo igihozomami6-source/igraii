@@ -1,6 +1,6 @@
 // Дворники: две щётки ходят по лобовому, стирают грязь и кровь в своём секторе. Сам рисунок грязи лежит в шейдере лобового (carmodel.js, kind 4).
 import * as THREE from './lib/three.module.js';
-import { carU } from './carmodel.js?v=68';
+import { carU } from './carmodel.js?v=69';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), Y = new THREE.Vector3(0, 1, 0), va = new THREE.Vector3(), vb = new THREE.Vector3();
 const rubber = new THREE.MeshStandardMaterial({ color: '#0b0c0d', roughness: .7 });
 export function makeWipers(model) {

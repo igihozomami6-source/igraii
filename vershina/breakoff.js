@@ -1,7 +1,7 @@
 // Что отлетает от ударов: фары, фонари, зеркала, двери, стёкла, запаска. Деталь вырезается из готовой модели в момент удара, до этого лишней работы нет.
 import * as THREE from './lib/three.module.js';
-import { denting } from './damage.js?v=68';
-import { groundH } from './terrain.js?v=68';
+import { denting } from './damage.js?v=69';
+import { groundH } from './terrain.js?v=69';
 const V3 = THREE.Vector3, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), rnd = Math.random, rs = () => rnd() * 2 - 1;
 // Двери по швам кузова [z, y]; x0: где кончается салон; mir: зеркало [x, y0, y1, z0, z1]; lamp: половина размера фары [x, y]
 const arc = (z, y, r, a0, a1, n = 7) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (n - 1)) * Math.PI / 180; return [z + Math.cos(a) * r, y + Math.sin(a) * r]; });
@@ -98,6 +98,8 @@ export function createBreaks(T, scene) {
     name: id => id[0] === 'g' || id[0] === 'w' ? 'стекло' : id[0] === 'c' ? 'трещина' : NAME[id[0]],
     get busy() { return !!cur; }, ready(m, k) { list(m, k); }, // всё для удара считаем заранее
     lamps: m => [!st(m).has('l1'), !st(m).has('l-1')],
+    // машину убрали из памяти: недоделанную работу по ней бросаем
+    forget(m) { for (let i = queue.length; i--;) if (queue[i][0] === m) queue.splice(i, 1); if (curA?.[0] === m) { cur?.return(); cur = curA = null; } },
     // вернуть всё на место, потом снять то, чего не хватало
     sync(m, k, ids = []) { queue.length = 0; cur?.return(); cur = curA = null; for (const o of bodies(m)) if (o.userData.full) { if (o.geometry.userData.cut) o.geometry.dispose(); o.geometry = o.userData.full; o.userData.full = null; } for (const o of m.extra || []) { m.group.remove(o); o.geometry.dispose(); } m.extra = []; spares(m).forEach(o => { o.visible = true; }); const w = m.wsm ??= bodies(m).find(q => q.material.name === 'tintF'); if (w) { w.visible = true; w.material.userData.ws.uWk.value.set(0, 0, 0, 0); } m.gone = new Set(); for (const id of ids) take(m, k, id, false); },
     // что отлетело от удара h; возвращает список

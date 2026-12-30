@@ -2,7 +2,7 @@
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
-import { dirtyM } from './carmodel.js?v=68';
+import { dirtyM } from './carmodel.js?v=69';
 const H = Math.PI / 2, V = THREE.Vector3;
 // место барабана, масштаб, вынос клюза вниз и вперёд, площадка
 const AT = {

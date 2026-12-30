@@ -1,8 +1,8 @@
 // Гараж: игровые монеты, магазин (цвет, шины, диски, двигатель) и профиль игрока.
 // Всё хранится в этом браузере. Настоящих денег здесь нет.
 import * as THREE from './lib/three.module.js';
-import { kit, makeWheel } from './carmodel.js?v=68';
-import { VEH } from './vehicles.js?v=68';
+import { kit, makeWheel } from './carmodel.js?v=69';
+import { VEH } from './vehicles.js?v=69';
 
 const PAINT = [
   { id: 'stock', n: 'Заводской', p: 0 },
@@ -141,6 +141,7 @@ export function createGarage({ store, ctx, heightAt, best, setVehicle, changed, 
   chip();
   const earn = n => { G.coins += n; save(); chip(); return ` +${word(n)}`; }, tgt = new THREE.Vector3();
   return {
+    drop() { sets.clear(); K0 = null; },
     // ремонт на трассе: берёт цену, а если монет меньше, то сколько есть
     pay: n => { const p = Math.min(n, G.coins); G.coins -= p; save(); chip(); return p; }, word,
     cfg, grip, show, dress: (m, k, f) => { paint(m, k, f.paint); wheels(m, k, item('tyre', f.tyre).id, item('rim', f.rim).id); }, sync: () => { show(); if (open) draw(); }, state: G,

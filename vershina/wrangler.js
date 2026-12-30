@@ -1,12 +1,12 @@
 // Jeep Wrangler Unlimited Rubicon (JL): 4,88 × 1,89 × 1,85 м, база 3008, шины 285/70 R17. По фото настоящей машины.
-import { detail } from './detail.js?v=68';
+import { detail } from './detail.js?v=69';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { makeDriver } from './driver.js?v=68';
-import { kit, makeWheel } from './carmodel.js?v=68';
-import { tools } from './vehicles.js?v=68';
-import { Shell, rp, circ, strip } from './shell.js?v=68';
-import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=68';
+import { makeDriver } from './driver.js?v=69';
+import { kit, makeWheel } from './carmodel.js?v=69';
+import { tools } from './vehicles.js?v=69';
+import { Shell, rp, circ, strip } from './shell.js?v=69';
+import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=69';
 const PI = Math.PI, H = PI / 2, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, ga = (x, c, w) => Math.exp(-(((x - c) / w) ** 2)), cl = (x, a, b) => Math.min(b, Math.max(a, x)), P = (s, x, y, z) => [s * x, y, z];
 const text = (K, txt, w, h, col, font, edge, fit) => { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w); const q = cv.getContext('2d'); q.font = font; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; if (edge) { q.strokeStyle = edge; q.lineWidth = 11; q.strokeText(txt, 512, cv.height * .54, 1000); } if (fit) { const m = q.measureText(txt).width; q.translate(512, 0); q.scale(980 / m, 1); q.translate(-512, 0); } q.fillStyle = col; q.fillText(txt, 512, cv.height * .54, 1000); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return K.dirty(new THREE.MeshStandardMaterial({ map: x, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }), .7); };
 

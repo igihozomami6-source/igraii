@@ -1,11 +1,11 @@
 // «Аконкагуа», нормальный маршрут: парк, лагуна Орконес, подвесной мост, Конфлуэнсия, Пласа-де-Мулас, кальгаспоры, верхние лагеря, хижина Независимости, Каналета, крест на вершине.
 import * as THREE from './lib/three.module.js';
-import { tex } from './tex.js?v=68';
-import { farStone } from './stone.js?v=68';
-import { summitFlags } from './flags.js?v=68';
+import { tex } from './tex.js?v=69';
+import { farStone } from './stone.js?v=69';
+import { summitFlags } from './flags.js?v=69';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { FORD, MAP, HALF, groundH, noise, fbm } from './terrain.js?v=68';
-import { builder } from './elbrus.js?v=68';
+import { FORD, MAP, HALF, groundH, noise, fbm } from './terrain.js?v=69';
+import { builder } from './elbrus.js?v=69';
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, V = THREE.Vector3;
 // погода по высоте: сухое синее небо, облака над Пласа-де-Мулас, «белый ветер» на траверсе, чёрно-синее небо у вершины
 export const ACO_KEY = ZH => [[0, .00034, '#c4d3e2', '#1c5cb4', '#86b4e4', 1.12, 1], [70, .0003, '#b8cee6', '#1957b0', '#7fb0e4', 1.12, 1], [132, .0011, '#b4cae2', '#2a66b4', '#8cb6e2', 1.05, 1.02], [158, .0036, '#c2d2e2', '#6a98c8', '#b0cae4', .95, 1.08], [186, .0004, '#aac8ec', '#174fa8', '#76aae6', 1.12, 1], [ZH[3], .00036, '#a4c6ee', '#0f459e', '#689fe4', 1.16, .96], [428, .0008, '#acc8e6', '#164a9c', '#76a6e0', 1.12, .97], [448, .0105, '#c6d4e2', '#86a8cc', '#b8cce0', .72, 1.2], [470, .0085, '#c4d4e4', '#7ca0c8', '#b2c8e0', .78, 1.16], [500, .0007, '#a6c6ee', '#0a3488', '#5a92dc', 1.18, .94], [580, .0004, '#a0c2ee', '#062a78', '#4a84d4', 1.22, .92]];

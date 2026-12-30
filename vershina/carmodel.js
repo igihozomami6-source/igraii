@@ -1,14 +1,15 @@
 // Модель внедорожника: всё собрано из кода, без готовых моделей.
-import { detail } from './detail.js?v=68';
+import { detail } from './detail.js?v=69';
 import * as THREE from './lib/three.module.js';
-import { makeDriver } from './driver.js?v=68';
-import { RIMS } from './rims.js?v=68';
+import { makeDriver } from './driver.js?v=69';
+import { RIMS } from './rims.js?v=69';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from './lib/addons/geometries/RoundedBoxGeometry.js';
 export const LOW = { v: false };   // упрощённая геометрия для телефонов
 export const carU = { uMud: { value: .12 }, uWet: { value: 1 }, uT: { value: 0 }, uBlood: { value: 0 }, uSnow: { value: 0 }, uWin: { value: 1 }, uChar: { value: 0 }, uLamp: { value: 0 } }; // uLamp: грязь на фарах; uWin: насколько грязны стёкла, падает от омывателя
 // зимняя резина: шипы и надпись на боковине видны, когда она надета
-const WIN = []; export const setWinter = v => { for (const f of WIN) f(v); };
+// переключатели резины живут, пока живы колёса: слабые ссылки не держат в памяти убранные машины
+let WIN = []; export const setWinter = v => { WIN = WIN.filter(q => { const f = q.deref(); f?.(v); return f; }); };
 const NOISE = `float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 const DROPS = `
@@ -131,7 +132,7 @@ export function makeWheel(K0, { sc = 1, wd = 1, txt = '33×10.5 R15 M/T', rimC =
   { const dk = style === 'dakar', k = low ? dk ? 1.12 : 1.33 : dk ? .84 : 1; if (k !== 1) for (const l of [rim, holes, shine, disc]) for (const q of l) q.scale(1, k, k); }
   const ex = [[shine, () => dirty(new THREE.MeshStandardMaterial({ color: '#d5d8da', roughness: .22, metalness: .9 }), .7, true)], [disc, () => K0.steel]].filter(q => q[0].length).map(([a, m]) => [mergeGeometries(a).scale(sc * wd, sc, sc), m()]);
   const stud = [], sR = low ? .432 * 1 : .434; for (let i = 0; i < K * 2; i++) for (const x of [-.098, -.052, .03, .09]) { const g = new THREE.CylinderGeometry(.0055, .007, .022, 6).toNonIndexed(); g.translate(x + (i % 3) * .008, sR, 0); g.rotateX((i + (x > 0 ? .5 : 0)) / K * Math.PI); stud.push(g); }
-  const studM = new THREE.MeshStandardMaterial({ color: '#eef4f8', roughness: .25, metalness: .7, emissive: '#5a6a74', emissiveIntensity: .5 }), stG = mergeGeometries(stud).scale(1.16 * sc * wd, sc, sc); studM.visible = false; WIN.push(v => { studM.visible = v; letM.map = v ? wTex : tTex; });
+  const studM = new THREE.MeshStandardMaterial({ color: '#eef4f8', roughness: .25, metalness: .7, emissive: '#5a6a74', emissiveIntensity: .5 }), stG = mergeGeometries(stud).scale(1.16 * sc * wd, sc, sc); studM.visible = false; { const f = v => { studM.visible = v; letM.map = v ? wTex : tTex; }; for (const m of [studM, letM]) m.userData.win = f; WIN.push(new WeakRef(f)); }
   letG.scale(sc * wd, sc, sc); const tyG = mergeGeometries(tyre).scale(1.16 * sc * wd, sc, sc), rG = mergeGeometries(rim).scale(sc * wd, sc, sc), hG = mergeGeometries(holes).scale(sc * wd, sc, sc), mk = () => { const w = new THREE.Group(); for (const [a, b] of [[tyG, tyM], [rG, rimM], [hG, dark], ...ex]) { const m = new THREE.Mesh(a, b); m.castShadow = m.receiveShadow = true; w.add(m); } w.add(new THREE.Mesh(stG, studM)); if (!low) w.add(new THREE.Mesh(letG, letM)); w.userData.opt = { sc, wd, txt, rimC, hub, style, low, tread }; w.userData.n = w.children.length; return w; };
   return mk;
 }
@@ -229,7 +230,7 @@ export function buildCar(color = '#c8371c') {
     const a1 = dc('ДО ВЕРШИНЫ', .74, .1, '#f0ede2', '700 78px Oswald,Impact,sans-serif'), a2 = dc('4×4', .24, .11, '#f0ede2', 'italic 700 190px Oswald,Impact,sans-serif'); for (const s of [1, -1]) { add(a1, new THREE.PlaneGeometry(.62, .084), s * .8235, -.075, .15, 0, s * Math.PI / 2); add(a2, new THREE.PlaneGeometry(.2, .092), s * .8235, .2, -1.72, 0, s * Math.PI / 2); } }
   // рама, выхлоп
   both(black, () => box(.08, .12, 3.7), .42, -.3, 0); tube(steel, [-.3, -.4, .6], [-.3, -.4, -1.5], .03); add(steel, cyl(.09, .55, 16), -.3, -.4, -.55, Math.PI / 2); tube(steel, [-.3, -.4, -1.5], [-.62, -.33, -2.02], .028); add(black, box(.5, .16, .8, .04), 0, -.36, .5);
-  detail('suv', K0); const g = new THREE.Group(); for (const [m, l] of B) { const me = new THREE.Mesh(mergeGeometries(l), m); me.castShadow = ![glass, lens, chrome, dial, refl].includes(m) && !m.transparent; if (m === lens) me.renderOrder = 4; me.receiveShadow = true; if (m === glass || m === K0.glassF) me.renderOrder = 3; g.add(me); }
+  detail('suv', K0); const g = new THREE.Group(); for (const [m, l] of B) { const me = new THREE.Mesh(mergeGeometries(l), m); me.castShadow = ![glass, lens, chrome, dial, refl].includes(m) && !m.transparent; if (m === lens) me.renderOrder = 4; me.receiveShadow = true; if (m === glass || m === K0.glassF) me.renderOrder = 3; g.add(me); } B.clear();
   const mk = makeWheel(K0);
   const sp = mk(); sp.position.set(.02, .27, -2.1); sp.rotation.y = Math.PI / 2; g.add(sp);
   const discG = mergeGeometries([cyl(.15, .016, 36).rotateZ(Math.PI / 2).translate(-.02, 0, 0), cyl(.07, .05, 24).rotateZ(Math.PI / 2).translate(-.04, 0, 0)].map(q => q.toNonIndexed())), calG = box(.07, .15, .09, .015).translate(-.02, .04, -.125);

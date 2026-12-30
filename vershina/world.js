@@ -1,18 +1,18 @@
 // Картинка мира: земля с настоящей колеёй, лес, папоротник, река, мост, дождь.
-import { buildTrees } from './trees.js?v=68';
+import { buildTrees } from './trees.js?v=69';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { img, load } from './tex.js?v=68';
-import { createWater } from './water.js?v=68';
-import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=68';
-import { layout, buildVillage } from './village.js?v=68';
-import { cityLayout, buildCity } from './city.js?v=68';
-import { buildLife, loadHerds } from './life.js?v=68';
-import { zoneAt, ZH } from './kili_land.js?v=68';
-import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=68';
-import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=68';
-import { ringUnder } from './ring.js?v=68';
-import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=68';
+import { img, load } from './tex.js?v=69';
+import { createWater } from './water.js?v=69';
+import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=69';
+import { layout, buildVillage } from './village.js?v=69';
+import { cityLayout, buildCity } from './city.js?v=69';
+import { buildLife, loadHerds } from './life.js?v=69';
+import { zoneAt, ZH } from './kili_land.js?v=69';
+import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=69';
+import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=69';
+import { ringUnder } from './ring.js?v=69';
+import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=69';
 export { camp };
 export const U = { uT: { value: 0 }, uCar: { value: new THREE.Vector3() }, uRain: { value: 1 }, uFogTop: { value: new THREE.Color() }, uFogK: { value: .05 } };
 // --- туман: гуще в низинах
@@ -26,10 +26,10 @@ float od=fogDensity*d*(.45+1.1*a*t);od*=smoothstep(0.,28.,d);float f=1.-exp(-od)
 liteChunks();
 async function texArray(names) {
   if (QL.lite && names[0].endsWith('_n.jpg')) { const t = new THREE.DataArrayTexture(new Uint8Array(names.length * 4).fill(128), 1, 1, names.length); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; }
-  const S = QL.lite ? 512 : 1024, data = new Uint8Array(S * S * 4 * names.length), c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true });
+  const S = QL.lite ? 512 : 1024; let data = new Uint8Array(S * S * 4 * names.length), c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true });
   const im = await Promise.all(names.map(img));
   im.forEach((i, k) => { g.drawImage(i, 0, 0, S, S); data.set(g.getImageData(0, 0, S, S).data, k * S * S * 4); });
-  const t = new THREE.DataArrayTexture(data, S, S, names.length); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = QL.lite ? 1 : 8; t.needsUpdate = true; return t;
+  const t = new THREE.DataArrayTexture(data, S, S, names.length); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = QL.lite ? 1 : 8; if (QL.touch) t.onUpdate = () => { t.source.data = { width: S, height: S, depth: names.length, data: null }; data = null; }; /* на телефоне копию после отправки в видеокарту отпускаем */ t.needsUpdate = true; return t;
 }
 const dt = (d, w, f, type, lin = true, mip = false) => { const t = new THREE.DataTexture(d, w, w, f, type); t.magFilter = lin ? THREE.LinearFilter : THREE.NearestFilter; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : t.magFilter; t.generateMipmaps = mip; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
 

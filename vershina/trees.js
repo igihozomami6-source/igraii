@@ -1,7 +1,7 @@
 // Деревья под ударом: тяжёлая машина ломает сразу, лёгкая сперва надламывает. Ствол рвётся у бампера и падает по ходу удара.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { heightAt } from './terrain.js?v=68';
+import { heightAt } from './terrain.js?v=69';
 const V = THREE.Vector3, UP = new V(0, 1, 0), rnd = Math.random, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), CAP = 48;
 const tint = (g, f) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) c.set(f(p.getX(i), p.getY(i), p.getZ(i), i), i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
 // щепа: пучок острых лучин разной длины, радиус 1, основание в нуле; up - насколько торчит середина
