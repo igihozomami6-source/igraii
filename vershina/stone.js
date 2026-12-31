@@ -1,8 +1,8 @@
 // Камень: гранёные валуны, материал скалы в трёх проекциях и скальная фактура дальних хребтов.
 import * as THREE from './lib/three.module.js';
-import { fbm, hash } from './terrain.js?v=69';
-import { ZH } from './kili_land.js?v=69';
-import { Q as QL } from './lite.js?v=69';
+import { fbm, hash } from './terrain.js?v=70';
+import { ZH } from './kili_land.js?v=70';
+import { Q as QL } from './lite.js?v=70';
 // глыба из сколотых плоскостей: рёбра чуть скруглены, нормали считаются от самой формы, поэтому грани чёткие и на грубой сетке
 const shape = q => { const pl = [], sy = .82 + hash(q, 41) * .3, sz = .8 + hash(q, 42) * .3; for (let k = 0; k < 13; k++) { const y = 1 - (k + .5) / 13 * 2, a = k * 2.39996 + hash(q * 7, k) * 1.5, c = Math.sqrt(1 - y * y), m = .52 + hash(k + 3, q * 5) ** 1.2 * .46; pl.push([c * Math.cos(a), y + (hash(k, q) - .5) * .35, c * Math.sin(a), m]); }
   for (const p of pl) { const l = Math.hypot(p[0], p[1], p[2]); p[0] /= l; p[1] /= l; p[2] /= l; }
@@ -49,7 +49,7 @@ export function farStone(m, tR, tRN, { snow = 1, k = 1 } = {}) { const old = m.o
 export const LODS = new Map();
 const PAL = 85; // дальше камень не отбрасывает видимую тень: ни от солнца, ни от фар
 export function rockPool(stat, scene, low) {
-  const pools = new Map(), src = [], sp = new THREE.Sphere(), qk = QL.lite ? .3 : low ? .6 : 1;
+  const pools = new Map(), src = [], sp = new THREE.Sphere(), qk = QL.lite ? .17 : low ? .6 : 1;
   for (let i = stat.length - 1; i >= 0; i--) { const m = stat[i]; if (!m.userData.pool || !LODS.has(m.geometry)) continue; stat.splice(i, 1); scene.remove(m);
     const key = m.geometry.uuid + m.material.uuid + !!m.instanceColor; let p = pools.get(key); if (!p) pools.set(key, p = { geo: m.geometry, mat: m.material, col: !!m.instanceColor, cap: 0 }); p.cap += m.count;
     const A = m.instanceMatrix.array, n = m.count, B = new Float32Array(n * 4); for (let k = 0; k < n; k++) { const o = k * 16, r = Math.sqrt(Math.max(A[o] ** 2 + A[o + 1] ** 2 + A[o + 2] ** 2, A[o + 4] ** 2 + A[o + 5] ** 2 + A[o + 6] ** 2, A[o + 8] ** 2 + A[o + 9] ** 2 + A[o + 10] ** 2)); B.set([A[o + 12], A[o + 13], A[o + 14], r], k * 4); }
@@ -60,7 +60,7 @@ export function rockPool(stat, scene, low) {
   const clear = (x, z, w, cols) => { for (const c of src) { if (Math.hypot(c.s.center.x - x, c.s.center.z - z) > c.s.radius + w) continue; for (let k = 0; k < c.n; k++) { const b = k * 4, r = c.B[b + 3]; if (!r || Math.hypot(c.B[b] - x, c.B[b + 2] - z) > w + r * .8) continue; const q = cols.find(o => o.rock && !o.off && Math.abs(o.x - c.B[b]) < .01 && Math.abs(o.z - c.B[b + 2]) < .01); if (!q || q.h < .4) continue; q.off = true; c.A.fill(0, k * 16, k * 16 + 16); c.B[b + 3] = 0; } } };
   // два прохода: сначала камни, от которых бывает тень, потом остальные видимые
   const tick = (cam, fr) => { const cx = cam.position.x, cy = cam.position.y, cz = cam.position.z; for (const p of all) for (const o of p.L) o.n = 0;
-    for (let ps = 0; ps < 2; ps++) { for (const c of src) { const d0 = Math.hypot(c.s.center.x - cx, c.s.center.z - cz) - c.s.radius; if (d0 > (low ? c.far * .6 || 150 : c.far || 270)) continue; const near = d0 < PAL; if (!ps && !near) continue; const vis = fr.intersectsSphere(c.s); if (ps && !vis) continue;
+    for (let ps = 0; ps < 2; ps++) { for (const c of src) { const d0 = Math.hypot(c.s.center.x - cx, c.s.center.z - cz) - c.s.radius; if (d0 > (low ? (c.far * .6 || 150) * (QL.lite ? .7 : 1) : c.far || 270)) continue; const near = d0 < PAL; if (!ps && !near) continue; const vis = fr.intersectsSphere(c.s); if (ps && !vis) continue;
         const { A, B, C, p } = c; for (let k = 0; k < c.n; k++) { const b = k * 4, r = B[b + 3]; if (!r) continue; const dx = B[b] - cx, dy = B[b + 1] - cy, dz = B[b + 2] - cz, d = Math.sqrt(dx * dx + dy * dy + dz * dz) - r; if ((d < PAL) === !!ps) continue; sp.center.set(B[b], B[b + 1], B[b + 2]); sp.radius = r * 1.5; if ((ps || d > 42 + r * 2) && !fr.intersectsSphere(sp)) continue;
           let l = p.L.length - 1; while (l && d < p.L[l].k * r) l--; const o = p.L[l], M = o.m.instanceMatrix.array, u = o.n * 16, v = k * 16; for (let q = 0; q < 16; q++) M[u + q] = A[v + q]; if (C) { const K = o.m.instanceColor.array, e = o.n * 3, f = k * 3; K[e] = C[f]; K[e + 1] = C[f + 1]; K[e + 2] = C[f + 2]; } o.n++; } }
       if (!ps) for (const p of all) for (const o of p.L) o.ns = o.n; }

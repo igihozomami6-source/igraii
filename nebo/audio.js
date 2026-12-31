@@ -1,5 +1,5 @@
 // Звук целиком синтезируется: винты и турбины М601, поток воздуха, колёса, шасси, сигналы. Реплики экипажа и диспетчера записаны заранее (voice.js).
-import { VX, vkey } from './voice.js?v=15';
+import { VX, vkey } from './voice.js?v=16';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x));
 export class Audio3 {
   constructor() { this.on = true; this.voice = true; this.q = 0; }
@@ -15,7 +15,7 @@ export class Audio3 {
   alarm() { this.tone([0, .22, .44, .9, 1.12, 1.34].map(d => [1046, d, .16, .1]), 'triangle'); }
   click() { const c = this.c; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = 'square'; o.frequency.value = 180; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.connect(g); g.connect(this.m); o.start(); o.stop(t + .06); }
   // голоса: готовые реплики из voice.mp3, вырезаются по времени
-  load() { if (this.vl) return; this.vl = 1; fetch('voice.mp3?v=15').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => { const p = this.c.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); })).then(b => { this.vb = b; }).catch(() => { this.vl = 0; }); }
+  load() { if (this.vl) return; this.vl = 1; fetch('voice.mp3?v=16').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => { const p = this.c.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); })).then(b => { this.vb = b; }).catch(() => { this.vl = 0; }); }
   hush() { const t = this.c ? this.c.currentTime : 0; for (const q of this.vq || []) try { q.g.gain.setTargetAtTime(0, t, .015); q.s.stop(t + .08); } catch { } this.vq = []; this.vt = t; }
   // urgent: прервать остальное и сказать сейчас; иначе реплика встаёт в очередь
   say(s, urgent) { const k = vkey(s); if (!k || !this.on) return; if (window.__test) (this.log ||= []).push(k); const c = this.c; if (!c || !this.vb) return; const [a, d] = VX[k], now = c.currentTime; if (urgent) this.hush(); let t = Math.max(now + .02, this.vt || 0); if (t - now > 5) return; const o = c.createBufferSource(), g = c.createGain(); o.buffer = this.vb; o.connect(g); g.connect(this.vg); g.gain.value = k[0] === 'd' ? .95 : 1.05; o.start(t, a - .02, d + .06); const q = { s: o, g }; (this.vq ||= []).push(q); o.onended = () => { this.vq = (this.vq || []).filter(x => x !== q); }; this.vt = t + d + (k[0] === 'd' ? .35 : .12); }

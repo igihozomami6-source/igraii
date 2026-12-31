@@ -1,13 +1,13 @@
 // Перрон: пассажиры, скорая с носилками, грузовик с ящиками. Дверь Л-410 сзади слева.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { paint } from './world.js?v=15';
-import { figure, loadHeads } from './human.js?v=15';
-import { Arm } from './arm.js?v=15';
-import { apronBus } from './bus.js?v=15';
-import { Walk } from './rig.js?v=15';
-import { DOOR, LADDER, ladder } from './door.js?v=15';
-import { ambulance, stretcher, AMB_FLOOR, AMB_STEP, REAR } from './ambulance.js?v=15';
+import { paint } from './world.js?v=16';
+import { figure, loadHeads } from './human.js?v=16';
+import { Arm } from './arm.js?v=16';
+import { apronBus } from './bus.js?v=16';
+import { Walk } from './rig.js?v=16';
+import { DOOR, LADDER, ladder } from './door.js?v=16';
+import { ambulance, stretcher, AMB_FLOOR, AMB_STEP, REAR } from './ambulance.js?v=16';
 const lerp = (a, b, t) => a + (b - a) * t, D = Math.PI / 180, cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), GL = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .3, clearcoat: .6 });
 const B = (w, h, d, x, y, z, c, rx = 0, ry = 0) => paint(new THREE.BoxGeometry(w, h, d).applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0)).setPosition(x, y, z)), c), Cp = (r, l, x, y, z, c, s = 10) => paint(new THREE.CapsuleGeometry(r, l, 6, s).translate(x, y, z), c), Sp = (r, x, y, z, c, sx = 1, sy = 1, sz = 1) => paint(new THREE.SphereGeometry(r, 16, 12).scale(sx, sy, sz).translate(x, y, z), c), mg = a => mergeGeometries(a.map(g => g.index ? g.toNonIndexed() : g)), mesh = (a, m = M) => { const o = new THREE.Mesh(mg(a), m); o.castShadow = o.receiveShadow = true; return o; };
 function van(o) { const g = [], w = o.c || '#eef1f2', L = o.L || 5.6, H = o.H || 2.5; const pr = new THREE.Shape(); pr.moveTo(-L / 2, .42); pr.lineTo(L / 2, .42); pr.lineTo(L / 2, .95); pr.quadraticCurveTo(L / 2, 1.08, L / 2 - .15, 1.12); pr.lineTo(L / 2 - .95, 1.32); pr.lineTo(L / 2 - 1.65, o.cab ? 2.12 : H - .08); pr.quadraticCurveTo(L / 2 - 1.8, o.cab ? 2.2 : H, L / 2 - 2.0, o.cab ? 2.2 : H); if (o.cab) { pr.lineTo(L / 2 - 2.5, 2.2); pr.lineTo(L / 2 - 2.6, .8); pr.lineTo(-L / 2, .8); } else pr.lineTo(-L / 2 + .12, H); pr.lineTo(-L / 2, .42); const e = new THREE.ExtrudeGeometry(pr, { depth: 1.86, bevelSize: .06, bevelThickness: .06, bevelSegments: 2, curveSegments: 6 }); e.translate(0, 0, -.93); e.rotateY(-Math.PI / 2); g.push(paint(e, w)); const f = L / 2; g.push(B(1.72, .74, .03, 0, 1.74, f - 1.27, '#0c1216', -.71), ...[-1, 1].flatMap(s => [B(.03, .55, .85, s * 1.0, 1.68, f - 2.02, '#0c1216'), B(.06, .28, .05, s * .8, .98, f + .04, '#e9f2ff'), B(.05, .3, .06, s * .85, 1.1, -f - .05, '#b01818'), ...(o.stripe ? [B(.02, .22, L - .5, s * 1.0, 1.12, -.1, o.stripe)] : []), ...(o.cross ? [B(.02, .5, .16, s * 1.0, 1.78, -1.2, '#d0202a'), B(.02, .16, .5, s * 1.0, 1.78, -1.2, '#d0202a')] : []), ...(o.bus ? [0, 1, 2].map(i => B(.03, .6, 1.0, s * 1.0, 1.72, f - 3.1 - i * 1.15, '#0c1216')) : [])]), B(1.9, .22, .12, 0, .5, f + .05, '#2a2d30'), B(1.2, .16, .04, 0, .82, f + .06, '#16181a')); for (const s of [-1, 1]) for (const z of [f - 1.0, -f + 1.15]) g.push(paint(new THREE.CylinderGeometry(.36, .36, .24, 20).rotateZ(Math.PI / 2).translate(s * .88, .36, z), '#141517'), paint(new THREE.CylinderGeometry(.2, .2, .26, 14).rotateZ(Math.PI / 2).translate(s * .88, .36, z), '#9aa0a5')); if (o.tent) g.push(B(2.1, 1.7, L - 2.75, 0, 1.75, -1.32, o.tent)); const m = mesh(g, GL), G = new THREE.Group(); G.add(m); if (o.beacon) { const b = G.userData.b = [-1, 1].map(s => { const q = new THREE.Mesh(new THREE.BoxGeometry(.3, .14, .16), new THREE.MeshStandardMaterial({ color: '#1530c0', emissive: '#2a55ff' })); q.position.set(s * .5, H + .1, f - 2.1); G.add(q); return q; }); const l = G.userData.l = new THREE.PointLight('#3a60ff', 0, 22, 1.4); l.position.set(0, H + .4, f - 2.1); G.add(l); } return G; }

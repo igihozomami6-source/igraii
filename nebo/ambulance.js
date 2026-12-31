@@ -2,7 +2,7 @@
 // Перед смотрит в +z. Сзади две распашные створки, за ними медицинский салон.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { paint } from './world.js?v=15';
+import { paint } from './world.js?v=16';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export const REAR = 2.80, AMB_FLOOR = .70, AMB_STEP = .38;
 const RED = '#c9141d', WHITE = '#f3f5f5', BLK = '#101417', AX = [-1.36, 1.785], TY = .345, HOLE = { x: .80, y0: .66, y1: 2.50 };

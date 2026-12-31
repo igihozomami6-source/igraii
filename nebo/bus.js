@@ -1,7 +1,7 @@
 // Перронный автобус: низкий пол, большие окна, раздвижные двери справа, салон с поручнями. Перед смотрит в +z, двери со стороны -x.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { paint } from './world.js?v=15';
+import { paint } from './world.js?v=16';
 const W = 1.25, F = 4.6, FL = .36, WHITE = '#eef2f4', BLUE = '#1d5fae', SKY = '#56a8dc', BLK = '#12161a', AX = [-1.7, 2.95], DOOR = [.62, -3.0], DW = 1.24;
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const at = (g, x, y, z, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z));

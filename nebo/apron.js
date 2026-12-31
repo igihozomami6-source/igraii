@@ -2,9 +2,9 @@
 // Издали мелочи выключаются, чтобы игра не теряла скорость.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { paint } from './world.js?v=15';
-import { wheel } from './detail.js?v=15';
-import { U, SKY } from './sky.js?v=15';
+import { paint } from './world.js?v=16';
+import { wheel } from './detail.js?v=16';
+import { U, SKY } from './sky.js?v=16';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, D = Math.PI / 180, V2 = (x, y) => new THREE.Vector2(x, y);
 const M4 = (x, y, z, ry = 0, rx = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')).setPosition(x, y, z);
 const B = (w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0) => paint(new THREE.BoxGeometry(w, h, d).applyMatrix4(M4(x, y, z, ry, rx, rz)), c);

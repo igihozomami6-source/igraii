@@ -1,9 +1,9 @@
 // Люди на перроне: вылепленные головы, кисти с пальцами, одежда по месту. Скелет и походка в rig.js.
 import * as THREE from './lib/three.module.js';
-import { hook } from './sky.js?v=15';
+import { hook } from './sky.js?v=16';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { captHead, captCollar, captReady, loadCapt, handGeo } from './capt.js?v=15';
-import { Rig, addSkin } from './rig.js?v=15';
+import { captHead, captCollar, captReady, loadCapt, handGeo } from './capt.js?v=16';
+import { Rig, addSkin } from './rig.js?v=16';
 const V = THREE.Vector3, lerp = (a, b, t) => a + (b - a) * t;
 const TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), dim = (c, k) => c.map(v => v * k), bell = (x, w) => Math.exp(-x * x / (w * w));
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
@@ -32,7 +32,7 @@ const pattern = s => {
 const SKIN = 0, CLOTH = .1, LEATHER = .2, FUR = .3, PV = [0, 1.46, 0], HY = 1.632; // HY - середина головы
 const rnd = i => { const s = Math.sin(i * 91.7) * 43758.5; return s - Math.floor(s); };
 // вылепленные головы (tools/heads.mjs): маски яркости, румянца и волос красятся под каждого
-const HEAD = {}; export const loadHeads = l => Promise.all([...(l.includes('capt') ? [loadCapt()] : []), ...[...new Set(l.map(k => HUMANS[k].head))].filter(k => !HEAD[k]).map(async k => { try { const m = await import(`./heads/head_${k}.js?v=15`); HEAD[k] = [unpack(m, false), unpack(m, true)]; } catch { } })]);
+const HEAD = {}; export const loadHeads = l => Promise.all([...(l.includes('capt') ? [loadCapt()] : []), ...[...new Set(l.map(k => HUMANS[k].head))].filter(k => !HEAD[k]).map(async k => { try { const m = await import(`./heads/head_${k}.js?v=16`); HEAD[k] = [unpack(m, false), unpack(m, true)]; } catch { } })]);
 export function human(o, lite) {
   const CH = o.sculpt && captReady(); if (CH) o = { ...o, hat: 'none' };
   const G = [], K = lite ? .5 : 1, sg = n => Math.max(6, Math.round(n * K)), mu = (h, k = o.gloves && o.pack ? .72 : .6) => { const a = C(h), g = (a[0] + a[1] + a[2]) / 3; return a.map(v => (v * .78 + g * .22) * k); }, c = mu(o.coat), pn = mu(o.pants, .8), sk = dim(C(o.skin || '#c08e70'), .82), bt = C(o.boots || '#1c1815'), hr = C(o.hair || '#3a2a1c'), hc = mu(o.hatC || '#4a3a2c', .66), fem = !!o.fem, hem = o.hem ?? .82;

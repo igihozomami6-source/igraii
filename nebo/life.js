@@ -1,7 +1,7 @@
 // Живой мир вокруг полос: олени в тундре, суда у Мурманска, льдины и торосы у Новой Земли.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { hook, U } from './sky.js?v=15';
+import { hook, U } from './sky.js?v=16';
 const D = Math.PI / 180, cl = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const col = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const n = g.attributes.position.count, a = new Float32Array(n * 3), k = new THREE.Color(c); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };

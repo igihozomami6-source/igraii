@@ -1,8 +1,8 @@
 // Кабина Л-410 УВП-Э20: доска с экранами и стрелочными приборами, табло, пульт, штурвалы под дерево, светлые рамы окон.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { paint } from './world.js?v=15';
-import { sides } from './sides.js?v=15';
+import { paint } from './world.js?v=16';
+import { sides } from './sides.js?v=16';
 const D = Math.PI / 180, TAU = Math.PI * 2, V = THREE.Vector3, cl = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t;
 const PPM = 1100, XL = -.93, YT = .47, CW = 2048, CH = 1024, px = x => (x - XL) * PPM, py = y => (YT - y) * PPM;
 const GREY = '#c6cbbd', DARK = '#26292d', BLK = '#0f1113', CREAM = '#dcdccb', CREAM2 = '#b3ab9b', STEEL = '#b9bec3';

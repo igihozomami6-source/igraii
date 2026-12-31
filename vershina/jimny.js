@@ -1,12 +1,12 @@
 // Suzuki Jimny (JB74), три двери: 3645 с запаской × 1645 × 1720 мм, база 2250, шины 195/80 R15. По фотографиям настоящей машины.
-import { detail } from './detail.js?v=69';
+import { detail } from './detail.js?v=70';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { makeDriver } from './driver.js?v=69';
-import { kit, makeWheel } from './carmodel.js?v=69';
-import { tools } from './vehicles.js?v=69';
-import { Shell, rp, circ, strip } from './shell.js?v=69';
-import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=69';
+import { makeDriver } from './driver.js?v=70';
+import { kit, makeWheel } from './carmodel.js?v=70';
+import { tools } from './vehicles.js?v=70';
+import { Shell, rp, circ, strip } from './shell.js?v=70';
+import { sheet, sweep, smooth, honey, coil, screen } from './parts.js?v=70';
 const PI = Math.PI, H = PI / 2, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, cl = (x, a, b) => Math.min(b, Math.max(a, x)), P = (s, x, y, z) => [s * x, y, z];
 
 export function buildJimny(color = '#c0d30e') {

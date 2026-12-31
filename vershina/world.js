@@ -1,18 +1,18 @@
 // Картинка мира: земля с настоящей колеёй, лес, папоротник, река, мост, дождь.
-import { buildTrees } from './trees.js?v=69';
+import { buildTrees } from './trees.js?v=70';
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/addons/utils/BufferGeometryUtils.js';
-import { img, load } from './tex.js?v=69';
-import { createWater } from './water.js?v=69';
-import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=69';
-import { layout, buildVillage } from './village.js?v=69';
-import { cityLayout, buildCity } from './city.js?v=69';
-import { buildLife, loadHerds } from './life.js?v=69';
-import { zoneAt, ZH } from './kili_land.js?v=69';
-import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=69';
-import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=69';
-import { ringUnder } from './ring.js?v=69';
-import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=69';
+import { img, load } from './tex.js?v=70';
+import { createWater } from './water.js?v=70';
+import { N, CELL, HALF, SIZE, DN, DC, DW, DMAX, DZERO, BRIDGE, FORD, WATER, groundH, riverX, riverW, noise, fbm, hash, smooth, MAP, camp, openAt } from './terrain.js?v=70';
+import { layout, buildVillage } from './village.js?v=70';
+import { cityLayout, buildCity } from './city.js?v=70';
+import { buildLife, loadHerds } from './life.js?v=70';
+import { zoneAt, ZH } from './kili_land.js?v=70';
+import { Q as QL, SOFT, chunks as liteChunks, bake } from './lite.js?v=70';
+import { stoneGeo, stoneMat, LODS, rockPool } from './stone.js?v=70';
+import { ringUnder } from './ring.js?v=70';
+import { buildKiliWorld, kiliKinds, kiliTrees } from './kili.js?v=70';
 export { camp };
 export const U = { uT: { value: 0 }, uCar: { value: new THREE.Vector3() }, uRain: { value: 1 }, uFogTop: { value: new THREE.Color() }, uFogK: { value: .05 } };
 // --- туман: гуще в низинах
@@ -220,7 +220,7 @@ export async function buildWorld(T, scene, renderer, Q) {
   // ================= камни
   const STONE = RING ? { color: '#aaa39a', gain: 3.8, sat: .6, add: .05, moss: .5, mossK: 'smoothstep(70.,35.,vRP.y)', tint: ['.84,.84,.87', '1.14,1.05,.95'] } : EVE ? { color: '#aba197', gain: 4.2, sat: .6, add: .06, bounce: 1.3, moss: .4, mossK: 'smoothstep(190.,120.,vRP.y)', tint: ['.86,.85,.87', '1.14,1.06,.96'] } : DEN ? { color: '#b0a196', gain: 4.4, sat: .7, add: .06, bounce: 1.5, moss: .5, mossK: 'smoothstep(190.,120.,vRP.y)', tint: ['.86,.84,.86', '1.16,1.06,.96'] } : VIN ? { color: '#948e88', gain: 5, sat: .7, add: .1, bounce: 2.2, tint: ['.86,.86,.9', '1.15,1.06,.98'] } : ACO ? { color: '#aca098', gain: 3.4, sat: .9, add: .03, tint: ['1.16,.80,.62', '1.06,1.0,.92'], dust: 'vec3(.70,.42,.30)' } : KOS ? { color: '#b8b5ad', gain: 4, sat: .5, add: .13, moss: .35, tint: ['.86,.86,.86', '1.08,1.04,.98'] } : ELB ? { color: '#a99c94', gain: 3.6, sat: .7, add: .045, moss: .5, mossK: 'smoothstep(190.,120.,vRP.y)', tint: ['.82,.82,.86', '1.18,1.06,.95'] } : KILI ? { color: '#e0d2c6', gain: 2., add: .02, moss: .6, mossK: 'smoothstep(20.,40.,vRP.y)*smoothstep(190.,120.,vRP.y)', tint: ['.80,.78,.80', '1.22,1.08,.94'] } : { color: '#c4c0b8', gain: 1, moss: .75 };
   if (KILI) STONE.snow = ZH[3]; STONE.low = Q.low; const rockM = stoneMat(rockC, rockN, STONE), rockB = stoneMat(rockC, rockN, { ...STONE, contact: 1 }), NR = Q.low ? 3 : 5;
-  const rockG = [], rockL = []; for (let q = 1; q <= NR; q++) { rockG.push(stoneGeo(q, Q.low ? 5 : 8)); rockL.push(stoneGeo(q, 3)); LODS.set(rockG[q - 1], [[rockL[q - 1], 40]]); }
+  const rockG = [], rockL = []; for (let q = 1; q <= NR; q++) { rockG.push(stoneGeo(q, QL.lite ? 3 : Q.low ? 5 : 8)); rockL.push(stoneGeo(q, QL.lite ? 2 : 3)); LODS.set(rockG[q - 1], [[rockL[q - 1], 40]]); }
   const rk = rockG.map(() => []); if (KILI) { const Lr = T.roads[0].p, put = (x, z, s, a) => { const sy = s * (.6 + rnd() * .45), y = groundH(T, x, z) - sy * .3; O.position.set(x, y, z); O.rotation.set((rnd() - .5) * .4, rnd() * 7, (rnd() - .5) * .4); O.scale.set(s, sy, s * (.75 + rnd() * .4)); O.updateMatrix(); rk[a % NR].push(O.matrix.clone()); if (s > .3) out.colliders.push({ x, z, r: s * .84, y, h: sy * .8, rock: true }); };
     for (let a = 0; a < 21000; a++) { let x, z; if (a < 9000) { x = (rnd() - .5) * (SIZE - 24); z = (rnd() - .5) * (SIZE - 24); } else { const q = Lr[rnd() * Lr.length | 0], d = 4 + rnd() ** 1.6 * 46, e = rnd() * 6.283; x = q[0] + Math.sin(e) * d; z = q[1] + Math.cos(e) * d; } const rd = RDat(x, z), r = rnd(); if (rd < 4.4 || Math.hypot(x - FORD.x, z - FORD.z) < (ELB ? 24 : 60) || out.keep?.(x, z)) continue; const q = zoneAt(x, z, groundH(T, x, z)), w = RING ? (q < .6 ? .004 : q < 1.5 ? .008 : q < 2.4 ? .12 : q < 3.4 ? .75 : .05) : ELB ? (q < .5 ? .02 : q < 1.5 ? .1 : q < 2.4 ? .28 : q < 3.4 ? .7 : .035) : q < .5 ? .012 : q < 1.5 ? .05 : q < 2.4 ? .2 : q < 3.4 ? .62 : .12; if (r > w + Wat(x, z, 3) * .2) continue; put(x, z, (q > 2.4 && q < 3.5 ? .3 + rnd() ** 4 * 2.7 : .3 + rnd() ** 4 * 1.7) * (rd < 7 ? .6 : 1), a); }
     // скальные останцы в саванне
@@ -234,7 +234,7 @@ export async function buildWorld(T, scene, renderer, Q) {
     lay1(len * 2 | 0, 6.2, 13, r => 1 + r * 1.3, .7, .66); lay1(len * 5 | 0, 0, 6.4, r => .55 + r * .45, .46, .58); lay1(len * 9 | 0, 0, 7.5, r => .3 + r * .22, .55, .5); lay1(len * 9 | 0, 0, 9, r => .13 + r * .14, .7, .4); }
   const stat = [], cellKey = (x, z) => Math.floor((x + HALF) / 103) * 100 + Math.floor((z + HALF) / 103);
   rk.forEach((l, i) => { const by = new Map(); for (const q of l) { const k = cellKey(q.elements[12], q.elements[14]); if (!by.has(k)) by.set(k, []); by.get(k).push(q); } for (const c of by.values()) { const m = new THREE.InstancedMesh(rockG[i], rockB, c.length); m.userData.pool = 1; c.forEach((q, j) => m.setMatrixAt(j, q)); m.computeBoundingSphere(); m.castShadow = m.receiveShadow = true; stat.push(m); scene.add(m); } });
-  if (river[0].length) { const G = [1, 2, 3].map(q => stoneGeo(q, Q.low ? 2 : 3)), GL = [1, 2, 3].map(q => stoneGeo(q, 1)); G.forEach((g, i) => LODS.set(g, [[GL[i], 60]])); river.forEach((l, i) => { const by = new Map(); for (const q of l) { const k = Math.floor(q.elements[12] / 45) * 1000 + Math.floor(q.elements[14] / 45); (by.get(k) || by.set(k, []).get(k)).push(q); } for (const c of by.values()) { const m = new THREE.InstancedMesh(G[i], rockB, c.length); m.userData.pool = 1; c.forEach((q, j) => m.setMatrixAt(j, q)); m.computeBoundingSphere(); m.castShadow = m.receiveShadow = true; m.userData.far = 190; stat.push(m); scene.add(m); } }); }
+  if (river[0].length) { const G = [1, 2, 3].map(q => stoneGeo(q, QL.lite ? 1 : Q.low ? 2 : 3)), GL = [1, 2, 3].map(q => stoneGeo(q, 1)); G.forEach((g, i) => LODS.set(g, [[GL[i], 60]])); river.forEach((l, i) => { const by = new Map(); for (const q of l) { const k = Math.floor(q.elements[12] / 45) * 1000 + Math.floor(q.elements[14] / 45); (by.get(k) || by.set(k, []).get(k)).push(q); } for (const c of by.values()) { const m = new THREE.InstancedMesh(G[i], rockB, c.length); m.userData.pool = 1; c.forEach((q, j) => m.setMatrixAt(j, q)); m.computeBoundingSphere(); m.castShadow = m.receiveShadow = true; m.userData.far = 190; stat.push(m); scene.add(m); } }); }
   // ================= дерево: мост, гать, столбики, избушка
   const wood = new THREE.MeshStandardMaterial({ map: spr.clone(), normalMap: sprN, roughness: .62, color: '#a08f7c', vertexColors: true }), ends = new THREE.MeshStandardMaterial({ color: '#8f7350', roughness: .8 }); wood.map.colorSpace = THREE.SRGBColorSpace; const W = [], EN = [], bx = (w, h, d, x, y, z, ry = 0, rz = 0, rx = 0, sh = 1) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, long = w > h && w > d ? 0 : h > d ? 1 : 2, o = rnd(); for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], nn = [n.getX(i), n.getY(i), n.getZ(i)], ax = [0, 1, 2].filter(a => a !== long && Math.abs(nn[a]) < .5)[0] ?? (long + 1) % 3; uv.setXY(i, v[ax] * .7 + o, v[long] * .35 + o * 3); } col(g, sh); g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z)); W.push(g); };
   function col(g, v) { const c = new Float32Array(g.attributes.position.count * 3).fill(v); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }

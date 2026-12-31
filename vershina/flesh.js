@@ -2,7 +2,7 @@
 // при сильном ударе рвётся по неровному краю, и под кожей видно мясо, рёбра и внутренности.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries, mergeVertices } from './lib/addons/utils/BufferGeometryUtils.js';
-import { inject } from './animals.js?v=69';
+import { inject } from './animals.js?v=70';
 const V = THREE.Vector3, TAU = Math.PI * 2, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const wob = (x, y, z) => Math.sin(x * 5 + y * 3 + 1) * Math.sin(y * 6 - z * 4) * .5 + Math.sin(z * 11 + x * 7) * Math.sin(y * 9 + 2) * .3 + Math.sin(x * 23 - y * 19 + z * 17) * .2;
 const NOISE = 'float mh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float mn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(mh(i),mh(i+vec3(1,0,0)),f.x),mix(mh(i+vec3(0,1,0)),mh(i+vec3(1,1,0)),f.x),f.y),mix(mix(mh(i+vec3(0,0,1)),mh(i+vec3(1,0,1)),f.x),mix(mh(i+vec3(0,1,1)),mh(i+vec3(1,1,1)),f.x),f.y),f.z);}';

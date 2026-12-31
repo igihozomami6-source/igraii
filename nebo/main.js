@@ -1,21 +1,21 @@
 import * as THREE from './lib/three.module.js';
-import { U, Post, skyDome, noiseTex, precip } from './sky.js?v=15';
-import { World, PORTS } from './world.js?v=15';
-import { Plane, ils, L410, KMH } from './physics.js?v=15';
-import { buildPlane, animPlane } from './plane.js?v=15';
-import { buildCockpit, drawPanel, animCockpit } from './cabin.js?v=15';
-import { MISSIONS, weather } from './missions.js?v=15';
-import { applyWx } from './scene.js?v=15';
-import { Stage, airliner, heli } from './stage.js?v=15';
-import { seated, loadHeads } from './human.js?v=15';
-import { Audio3 } from './audio.js?v=15';
-import { copilot } from './copilot.js?v=15';
-import { simple } from './simple.js?v=15';
-import { Beacons, route } from './beacons.js?v=15';
+import { U, Post, skyDome, noiseTex, precip } from './sky.js?v=16';
+import { World, PORTS } from './world.js?v=16';
+import { Plane, ils, L410, KMH } from './physics.js?v=16';
+import { buildPlane, animPlane } from './plane.js?v=16';
+import { buildCockpit, drawPanel, animCockpit } from './cabin.js?v=16';
+import { MISSIONS, weather } from './missions.js?v=16';
+import { applyWx } from './scene.js?v=16';
+import { Stage, airliner, heli } from './stage.js?v=16';
+import { seated, loadHeads } from './human.js?v=16';
+import { Audio3 } from './audio.js?v=16';
+import { copilot } from './copilot.js?v=16';
+import { simple } from './simple.js?v=16';
+import { Beacons, route } from './beacons.js?v=16';
 const $ = i => document.getElementById(i), D = Math.PI / 180, cl = (x, a, b) => Math.min(b, Math.max(a, x)), T = !!window.__test, V3 = THREE.Vector3, touch = matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('touch');
 const LS = { get(k, d) { try { const v = localStorage.getItem('nebo.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('nebo.' + k, JSON.stringify(v)); } catch { } } };
 const opt = { ctl: LS.get('ctl', 0), get assist() { return this.ctl < 2; }, fail: LS.get('stall', true), inv: LS.get('inv', false), low: LS.get('low', touch), snd: LS.get('snd', true) }; document.body.classList.toggle('touch', touch);
-const lb = f => $('lb').style.width = Math.round(4 + f * 96) + '%';
+const lb = f => Zagr.part(Math.min(.95, f));
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.info.autoReset = false; U.uNoise.value = noiseTex();
 const S = new THREE.Scene(); S.fog = new THREE.FogExp2(0, 1); const cam = new THREE.PerspectiveCamera(60, 1, .5, 90000); const post = new Post(R, opt.low), dome = skyDome(), sun = new THREE.DirectionalLight(); sun.castShadow = true; sun.shadow.mapSize.setScalar(opt.low ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .04; S.add(dome, sun, sun.target); const snow = precip(opt.low ? 1800 : 5200); S.add(snow);
 let W = 1, H = 1, scale = 1; function resize() { const cv = $('c'); W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; const pr = Math.min(devicePixelRatio || 1, opt.low ? 1.25 : 2) * scale; R.setPixelRatio(1); const w = Math.max(2, Math.round(W * pr)), h = Math.max(2, Math.round(H * pr)); R.setSize(w, h, false); post.size(w, h); cam.aspect = W / H; cam.updateProjectionMatrix(); } resize();
@@ -52,7 +52,7 @@ const stripes = n => `<svg viewBox="0 0 64 40" width="64" height="40" aria-hidde
 function result(bad) { if (G.st === 'menu') return; au.hush(); stage.fill.intensity = 0; if (stage.shot) stage.cap.visible = false; const m = G.m; document.body.classList.remove('play', 'cine'); G.st = 'res'; let n = 0, L = [], q = null; if (!bad) { q = score(); n = q.n; L = q.L; const b = LS.get('best', {}), k = LS.get('rank', {}); b[m.id] = Math.max(b[m.id] || 0, n); k[m.id] = Math.max(k[m.id] || 0, q.rank); LS.set('best', b); LS.set('rank', k); } $('rh').textContent = bad ? 'Рейс прерван' : ['Долетели', 'Рейс выполнен', 'Хороший рейс', 'Отличный рейс', 'Идеальный рейс'][q.rank]; $('rs').innerHTML = bad ? '' : '★'.repeat(n) + '<s>' + '★'.repeat(5 - n) + '</s>'; $('rt').textContent = bad ? bad + '. Попробуйте ещё раз.' : m.kind === 'pax' ? `${m.n} пассажиров в городе ${PORTS[m.to].name}.`.replace('в городе Новая Земля', 'на Новой Земле') : m.kind === 'med' ? 'Ребёнок уже у врачей. Спасибо, командир!' : `${m.n} кг доставлено: ${PORTS[m.to].name}.`;
   $('rk').hidden = !!bad; if (q) { const nx = RANKS[q.rank + 1], bar = (t, v, d) => `<div class="mt"><span>${t}</span><b>${v}</b><i><u style="width:${v}%;background:${v > 74 ? '#5fd08a' : v > 44 ? '#ffc04d' : '#ff6a5c'}"></u></i><small>${d}</small></div>`, sf = q.soft > 84 ? 'пассажиры не заметили' : q.soft > 60 ? 'мягко' : q.soft > 30 ? 'жестковато, раньше выравнивайте' : 'жёстко, снижайтесь медленнее', ac = q.acc > 84 ? 'точно по оси, в зоне касания' : q.acc > 60 ? 'хорошо, чуть ближе к оси' : Math.abs(G.td.tt) > 8 ? 'в стороне от оси полосы' : G.td.s > 800 ? 'перелёт, садитесь ближе к началу' : 'держите середину полосы'; $('rk').innerHTML = `<div class="rk">${stripes(q.rank)}<div><small>Звание за посадку</small><b>${RANKS[q.rank][1]}</b><small>${nx ? `${q.pts} из 100, до звания «${nx[1]}» ещё ${nx[0] - q.pts}` : `${q.pts} из 100, высшее звание`}</small></div></div>${bar('Мягкость', q.soft, sf)}${bar('Точность', q.acc, ac)}`; }
   $('rb').innerHTML = L.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''); $('rn').hidden = !!bad; $('rr').className = bad ? 'go' : ''; $('res').classList.add('on'); G.lastRes = { bad, n, L, ...q }; }
-function fail(e) { console.error(e); $('lt').textContent = 'Не загрузилась карта. Проверьте связь и обновите страницу.'; $('load').classList.remove('off'); }
+function fail(e) { console.error(e); Zagr.fail(); $('lt').textContent = 'Не загрузилась карта. Проверьте связь и обновите страницу.'; $('load').classList.remove('off'); }
 async function menu() { G.st = 'wait'; G.paused = false; document.body.classList.remove('play', 'cine'); $('res').classList.remove('on'); fade(true); await wait(420); const m = G.m = MISSIONS[G.mi]; try { useWorld(await getWorld(m.from)); } catch (e) { fail(e); return; } setWx(m.a, m.fd); newPlane(m); parkPlane(); stage.set(m.kind, G.w, 1, G.wx.temp < 6); G.st = 'menu'; G.ct = 0; $('menu').classList.add('on'); list(); fade(false); }
 // ---------- меню
 const IC = { pax: '<circle cx="12" cy="9" r="5"/><path d="M3 30c0-9 3-13 9-13s9 4 9 13z"/><circle cx="24" cy="12" r="4"/><path d="M23 18c6 0 9 4 9 12h-8"/>', med: '<path d="M13 4h8v9h9v8h-9v9h-8v-9H4v-8h9z"/>', cargo: '<path d="M4 11l13-6 13 6v14l-13 6-13-6z"/><path d="M4 11l13 6 13-6M17 17v14" stroke="#0b1a29" stroke-width="2" fill="none"/>' }, IK = { pax: '#7cc4f2', med: '#ff6a5c', cargo: '#e0b35a' };
@@ -115,6 +115,6 @@ export function draw() { if (!P || !G.w) return; fit(); R.info.reset(); const dt
   if (snow.visible) { env.wind(P.pos.y, wv); const u = snow.material.uniforms; if (run) rel.copy(P.vel).sub(wv); else rel.copy(wv).negate(); rel.y += G.wx.rain ? 8 : 1.6; u.uRel.value.copy(rel); u.uOff.value.addScaledVector(rel, G.paused ? 0 : dt); for (const a of 'xyz') u.uOff.value[a] = ((u.uOff.value[a] % 42) + 42) % 42; }
   if (!G.paused) { U.uClo.value.x -= wv.x * dt * 1.0; U.uClo.value.y -= wv.z * dt * 1.0; } G.w.update(cam.position, H); if (!G.paused) G.w.life?.update(Math.min(dt, .1), P.pos); post.fin.uniforms.uFrost.value = inside ? cl(P.ice * (P.boots ? .55 : 1), 0, 1) : 0; post.render(S, cam, G.t); au.set(P, { inside, near: ['menu', 'load', 'unload', 'res', 'wait'].includes(G.st) ? 0 : 1, rain: G.wx.rain || (G.wx.precip || 0) * .5, mute: G.paused || G.st === 'route' || G.st === 'res' }, dt); frames++; }
 function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000 || .016); const raw = t - last; last = t; G.fdt = dt; if (G.st === 'load0' || G.st === 'route') return; tick(dt); draw(); if (raw < 300 && !G.paused && G.st !== 'wait') { slow += ((raw > 30 ? 1 : raw < 18 ? -1 : 0) - slow) * .015; if (slow > .75 && scale > .55) { if (t - upAt < 30000) top = Math.max(.55, scale - .06); scale = Math.max(.55, Math.min(top, scale - .12)); slow = 0; stale = true; } else if (slow < -.92 && scale < top) { scale = Math.min(top, scale + .06); slow = 0; upAt = t; stale = true; } } }
-(async () => { try { G.mi = cl(LS.get('mi', 0), 0, MISSIONS.length - 1); const m = MISSIONS[G.mi]; await document.fonts?.load?.('700 40px Oswald', 'ГаЖ08').catch(() => { }); $('lt').textContent = 'Загружаю аэропорт: ' + PORTS[m.from].full; await getWorld(m.from, lb); await menu(); lb(1); $('load').classList.add('off'); if (!T) requestAnimationFrame(loop); getWorld(m.to).catch(() => { }); } catch (e) { fail(e); } window.__ready = 1; })();
+(async () => { try { G.mi = cl(LS.get('mi', 0), 0, MISSIONS.length - 1); const m = MISSIONS[G.mi]; await document.fonts?.load?.('700 40px Oswald', 'ГаЖ08').catch(() => { }); $('lt').textContent = 'Загружаю аэропорт: ' + PORTS[m.from].full; Zagr.next(); await getWorld(m.from, lb); Zagr.next(); await wait(30); await menu(); await wait(30); try { draw(); } catch { /* нарисуется в общем цикле */ } Zagr.done(); $('load').classList.add('off'); if (!T) requestAnimationFrame(loop); getWorld(m.to).catch(() => { }); } catch (e) { fail(e); } window.__ready = 1; })();
 if (T) window.X = { route: (m, f) => { $('route').removeAttribute('hidden'); drawRoute(m, f); }, au, G, start, toRunway, enroute, tick, draw, act, result, get P() { return P; }, U, cam, opt, ils, resize, R, MISSIONS, worlds, stage, arrive, menu, sky, post, S, CK, PM };
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) { /* без кэша: обновления видны сразу */ }
